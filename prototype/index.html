@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工作台 · UI 预览</title>
+<style>
+  :root {
+    --bg: #f3efe4;
+    --ink: #1d2b24;
+    --muted: #66756c;
+    --green: #1f4d3a;
+    --green-soft: #e4ece4;
+    --card: #fffdf7;
+    --line: #e5dfd1;
+    --amber: #b4762a;
+    --amber-soft: #fbf0dd;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #d9d4c7; font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: var(--ink); display: flex; justify-content: center; padding: 8px 0;
+  }
+  .phone {
+    width: 390px; min-height: 844px; background: var(--bg); border-radius: 32px; overflow: hidden;
+    box-shadow: 0 18px 50px rgba(20, 30, 25, .25); position: relative;
+  }
+  header {
+    padding: 22px 20px 10px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .title { font-size: 22px; font-weight: 700; letter-spacing: .5px; }
+  .sub { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .ver { color: var(--green); background: var(--green-soft); border-radius: 999px; padding: 2px 7px; font-size: 10px; margin-left: 6px; letter-spacing: .2px; }
+  .new-btn {
+    background: var(--green); color: #f6f1e4; border: 0; border-radius: 999px; padding: 9px 14px;
+    font-size: 13px; font-weight: 600;
+  }
+  .section { padding: 8px 16px 0; }
+  .section-head { display: flex; align-items: center; gap: 8px; margin: 14px 4px 8px; }
+  .section-head b { font-size: 13px; letter-spacing: .4px; }
+  .pill { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--green-soft); color: var(--green); font-weight: 600; }
+  .pill.amber { background: var(--amber-soft); color: var(--amber); }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 14px; margin-bottom: 10px; box-shadow: 0 2px 0 rgba(0,0,0,.02);
+  }
+  .card h3 { margin: 0 0 6px; font-size: 15px; font-weight: 650; }
+  .meta { color: var(--muted); font-size: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .opts { display: flex; gap: 8px; margin-top: 10px; }
+  .opt {
+    flex: 1; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 8px;
+    font-size: 12px; text-align: left; line-height: 1.35;
+  }
+  .opt b { display: block; font-size: 12px; margin-bottom: 2px; }
+  .opt .cost { color: var(--muted); font-size: 11px; }
+  .ghost {
+    margin-top: 10px; width: 100%; background: transparent; border: 1px dashed var(--line);
+    color: var(--muted); border-radius: 10px; padding: 7px; font-size: 12px;
+  }
+  .done-row { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 12px; padding: 12px 4px; }
+  .bottom {
+    position: absolute; bottom: 0; left: 0; right: 0; background: rgba(243,239,228,.94);
+    backdrop-filter: blur(8px); border-top: 1px solid var(--line); display: flex; justify-content: space-around;
+    padding: 10px 0 14px; font-size: 11px; color: var(--muted);
+  }
+  .bottom span.active { color: var(--green); font-weight: 700; }
+
+  /* detail */
+  .detail { display: none; }
+  .detail.show { display: block; }
+  .today.hide { display: none; }
+  .detail-head { padding: 18px 18px 8px; }
+  .back { color: var(--green); font-size: 13px; margin-bottom: 8px; display: inline-block; }
+  .detail-title { font-size: 20px; font-weight: 750; line-height: 1.25; }
+  .chips { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .chip { font-size: 11px; padding: 3px 9px; border-radius: 999px; background: #fff; border: 1px solid var(--line); color: var(--muted); }
+  .chip.green { background: var(--green-soft); color: var(--green); border-color: transparent; }
+  .statebar { display: flex; align-items: center; gap: 6px; margin: 14px 18px 0; font-size: 12px; color: var(--muted); }
+  .state { padding: 3px 8px; border-radius: 8px; background: #fff; border: 1px solid var(--line); }
+  .state.on { background: var(--green); color: #fff; border-color: var(--green); }
+  .block { margin: 14px 16px 0; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+  .block h4 { margin: 0 0 8px; font-size: 13px; letter-spacing: .3px; }
+  .check { display: flex; gap: 8px; font-size: 13px; padding: 5px 0; }
+  .check .box { width: 16px; height: 16px; border-radius: 5px; border: 1px solid var(--line); flex: none; margin-top: 2px; }
+  .check.done .box { background: var(--green); border-color: var(--green); position: relative; }
+  .check.done .box::after { content: "✓"; color: #fff; font-size: 11px; position: absolute; left: 3px; top: -1px; }
+  .steps { font-size: 12px; line-height: 1.5; }
+  .step { display: flex; gap: 8px; padding: 5px 0; border-bottom: 1px dashed #efe9dc; }
+  .step:last-child { border-bottom: 0; }
+  .step .t { color: var(--muted); width: 42px; flex: none; }
+  .step .r { color: var(--green); width: 34px; flex: none; font-weight: 600; }
+  .actions { display: flex; gap: 8px; margin: 14px 16px 88px; }
+  .actions button { flex: 1; border-radius: 12px; padding: 12px; font-size: 14px; font-weight: 650; border: 0; }
+  .primary { background: var(--green); color: #f7f2e5; }
+  .secondary { background: #fff; border: 1px solid var(--line); color: var(--ink); }
+  .approval { background: var(--amber-soft); border: 1px solid #f0d9b5; }
+  .approval h4 { color: var(--amber); }
+</style>
+</head>
+<body>
+<div class="phone">
+  <section class="today" id="today">
+    <header>
+      <div>
+        <div class="title">今日</div>
+        <div class="sub">11-28 · 待拍板 1 · 进行中 2<span class="ver">v0.1-20261128-150300</span></div>
+      </div>
+      <button class="new-btn">+ 新建任务</button>
+    </header>
+
+    <div class="section">
+      <div class="section-head"><b>待拍板</b><span class="pill amber">1</span></div>
+      <div class="card">
+        <h3>URD450 视频截获修复</h3>
+        <div class="meta"><span>URD450</span><span>·</span><span>L2</span><span>·</span><span>等你 3 分钟</span></div>
+        <div class="opts">
+          <div class="opt"><b>1 改超时 5s</b><span class="cost">可回滚 · 影响小</span></div>
+          <div class="opt"><b>2 重启 mediamtx</b><span class="cost">会中断 30s</span></div>
+        </div>
+        <button class="ghost">先放着，晚上再看</button>
+      </div>
+
+      <div class="section-head"><b>进行中</b><span class="pill">2</span></div>
+      <div class="card" onclick="showDetail()">
+        <h3>AIPA 导入器按轮过滤</h3>
+        <div class="meta"><span>DSH</span><span>·</span><span>L1</span><span>·</span><span>12m</span><span>·</span><span>验证中</span></div>
+      </div>
+      <div class="card">
+        <h3>T507 镜像版本管理</h3>
+        <div class="meta"><span>WorkBuddy</span><span>·</span><span>L2</span><span>·</span><span>等审批</span></div>
+      </div>
+
+      <div class="done-row"><span>今日完成 5</span><span>展开 ›</span></div>
+    </div>
+
+    <div class="bottom"><span class="active">今日</span><span>任务</span><span>执行器</span><span>台账</span></div>
+  </section>
+
+  <section class="detail" id="detail">
+    <div class="detail-head">
+      <a class="back" onclick="showToday()">← 返回今日</a>
+      <div class="detail-title">给 import-dsh-transcript 增加按轮过滤</div>
+      <div class="chips"><span class="chip green">AIPA</span><span class="chip">L1</span><span class="chip">DSH</span><span class="chip">已用 12m</span><span class="chip">可回滚</span><span class="chip">v0.1-20261128-150300</span></div>
+    </div>
+
+    <div class="statebar"><span class="state">queued</span><span>→</span><span class="state">running</span><span>→</span><span class="state on">verifying</span><span>→</span><span class="state">awaiting-close</span></div>
+
+    <div class="block">
+      <h4>下一步</h4>
+      <div style="font-size:14px;line-height:1.5">等待独立验收：由另一个上下文运行测试并复核参数语义。</div>
+    </div>
+
+    <div class="block">
+      <h4>验收标准</h4>
+      <div class="check done"><span class="box"></span>--from-turn/--to-turn 生效，含边界</div>
+      <div class="check done"><span class="box"></span>测试覆盖：区间、单轮、越界、缺省</div>
+      <div class="check"><span class="box"></span>全量测试 0 失败</div>
+      <div class="check"><span class="box"></span>默认行为不变</div>
+    </div>
+
+    <div class="block approval">
+      <h4>需你拍板（L2 才会出现）</h4>
+      <div style="font-size:13px;line-height:1.5">是否允许把改动提交到个人分支？<br><span style="color:var(--muted);font-size:12px">回滚点：git revert · 不推远程</span></div>
+      <div class="opts">
+        <div class="opt"><b>允许</b><span class="cost">仅本地提交</span></div>
+        <div class="opt"><b>先看 diff</b><span class="cost">不执行</span></div>
+      </div>
+    </div>
+
+    <div class="block">
+      <h4>步骤流</h4>
+      <div class="steps">
+        <div class="step"><span class="t">11:31</span><span class="r">执行</span><span>读取脚本与测试，确认参数入口</span></div>
+        <div class="step"><span class="t">11:33</span><span class="r">执行</span><span>修改参数解析与过滤逻辑</span></div>
+        <div class="step"><span class="t">11:36</span><span class="r">执行</span><span>运行定向测试 4 例</span></div>
+        <div class="step"><span class="t">11:38</span><span class="r">验收</span><span>3/4 通过，越界用例待修</span></div>
+      </div>
+    </div>
+
+    <div class="block">
+      <h4>产物 · 证据</h4>
+      <div class="meta"><span>[diff]</span><span>[测试输出]</span><span>[回滚点]</span></div>
+    </div>
+
+    <div class="actions">
+      <button class="secondary">退回执行</button>
+      <button class="primary">确认收尾</button>
+    </div>
+
+    <div class="bottom"><span>今日</span><span class="active">任务</span><span>执行器</span><span>台账</span></div>
+  </section>
+</div>
+
+<script>
+  function showDetail() {
+    document.getElementById('today').classList.add('hide');
+    document.getElementById('detail').classList.add('show');
+  }
+  function showToday() {
+    document.getElementById('today').classList.remove('hide');
+    document.getElementById('detail').classList.remove('show');
+  }
+  if (location.hash === '#detail') showDetail();
+</script>
+</body>
+</html>
