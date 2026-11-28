@@ -48,18 +48,45 @@ function renderToday() {
   const approval = items.filter(item => item.state === 'awaiting-approval');
   const active = items.filter(item => ACTIVE.has(item.state));
   const done = items.filter(item => item.state === 'done').slice(0, 5);
+  const project = $('project-filter').value;
   $('count-approval').textContent = approval.length;
   $('count-active').textContent = active.length;
   $('count-done').textContent = items.filter(item => item.state === 'done').length;
   renderList($('list-approval'), approval, '没有等你拍板的事');
   renderList($('list-active'), active, '当前没有进行中的任务');
   renderList($('list-done'), done, '今天还没有完成的任务');
-  $('sub').textContent = `${items.length} 个任务 · ${active.length} 进行中`;
+  $('sub').textContent = `${items.length} 个任务 · ${active.length} 进行中${project ? ' · ' + project : ''}`;
+}
+
+function renderProjects(allItems) {
+  const select = $('project-filter');
+  const selected = select.value;
+  const projects = [...new Set(allItems.map(item => (item.project || '').trim()).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b, 'zh-CN'));
+  const signature = projects.join('\u0000');
+  if (select.dataset.signature !== signature) {
+    select.innerHTML = '';
+    const all = document.createElement('option');
+    all.value = '';
+    all.textContent = '全部项目';
+    select.append(all);
+    for (const project of projects) {
+      const option = document.createElement('option');
+      option.value = project;
+      option.textContent = project;
+      select.append(option);
+    }
+    select.dataset.signature = signature;
+  }
+  select.value = projects.includes(selected) ? selected : '';
+  return select.value;
 }
 
 async function load() {
   try {
-    items = (await api('/work-items')).items;
+    const all = (await api('/work-items')).items;
+    const project = renderProjects(all);
+    items = project ? (await api('/work-items?project=' + encodeURIComponent(project))).items : all;
     renderToday();
     if (currentId) await open(currentId, true);
   } catch (error) {
@@ -208,6 +235,7 @@ function showToday() {
 }
 
 $('back').addEventListener('click', showToday);
+$('project-filter').addEventListener('change', load);
 $('toggle-new').addEventListener('click', () => $('new-form').classList.toggle('hidden'));
 
 $('create').addEventListener('click', async () => {
