@@ -15,6 +15,8 @@
 | `request` | string | 是 | 用户原话，保留不改 |
 | `acceptance` | array | 是 | 验收标准，至少 1 条；每条可自动或人工验证 |
 | `gate` | enum | 是 | `L0` `L1` `L2` `L3` |
+| `phase` | enum | 是 | `planning` `build` `delivery`；`planning` 期间不进入执行 |
+| `plan_ref` | object | 否 | `{path, version}`：定稿方案文档；`phase=build` 必填 |
 | `state` | enum | 是 | 见第 2 节 |
 | `executor` | object | 否 | `{kind, ref, session_id}`；`kind` ∈ `workbuddy` `dsh` `trae` `native` |
 | `executions` | array | 否 | 每次运行一条，重试/换机只追加 |
@@ -49,7 +51,7 @@
 ### 1.3 artifact（产物）
 
 ```json
-{ "id": "art-1", "type": "diff|file|log|test-report|summary|screenshot|link",
+{ "id": "art-1", "type": "plan|diff|file|log|test-report|summary|screenshot|link",
   "path": "...", "sha256": "...", "source": "dsh", "verify": "sha256|manual" }
 ```
 
@@ -84,7 +86,8 @@ v1 审批超时 = 一直等，不自动决定。
 | 当前 | 事件 | 下一状态 | 谁触发 |
 |---|---|---|---|
 | — | create | `queued` | 用户/工作台 |
-| `queued` | route | `routing` | 工作台 |
+| `queued` | plan finalized | `routing` | 用户确认方案 |
+| `queued` | missing acceptance | `blocked` | 工作台 |
 | `routing` | executor ack | `running` | 执行器 |
 | `running` | gate request | `awaiting-approval` | 工作台 |
 | `running` | executor done | `verifying` | 执行器 |

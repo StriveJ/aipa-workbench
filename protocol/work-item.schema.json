@@ -4,7 +4,7 @@
   "title": "WorkItem",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "title", "project", "request", "acceptance", "gate", "state", "version", "created_at", "updated_at"],
+  "required": ["id", "title", "project", "request", "acceptance", "gate", "phase", "state", "version", "created_at", "updated_at"],
   "properties": {
     "id": { "type": "string", "pattern": "^wb-[0-9]{8}-[a-z0-9]{4}$" },
     "title": { "type": "string", "minLength": 1 },
@@ -23,6 +23,15 @@
       }
     },
     "gate": { "enum": ["L0", "L1", "L2", "L3"] },
+    "phase": { "enum": ["planning", "build", "delivery"] },
+    "plan_ref": {
+      "type": ["object", "null"], "additionalProperties": false,
+      "required": ["path", "version"],
+      "properties": {
+        "path": { "type": "string" },
+        "version": { "type": "string" }
+      }
+    },
     "state": {
       "enum": ["queued", "routing", "running", "verifying", "awaiting-approval", "awaiting-close", "blocked", "done", "failed", "cancelled"]
     },
@@ -70,7 +79,7 @@
         "required": ["id", "type", "path", "source", "verify"],
         "properties": {
           "id": { "type": "string" },
-          "type": { "enum": ["diff", "file", "log", "test-report", "summary", "screenshot", "link"] },
+          "type": { "enum": ["plan", "diff", "file", "log", "test-report", "summary", "screenshot", "link"] },
           "path": { "type": "string" },
           "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
           "source": { "type": "string" },

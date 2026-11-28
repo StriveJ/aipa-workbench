@@ -10,6 +10,8 @@
     { "id": "a4", "text": "默认行为不变", "verify": "auto" }
   ],
   "gate": "L1",
+  "phase": "build",
+  "plan_ref": { "path": "docs/plans/aipa-plan-v1.md", "version": "plan-v1" },
   "state": "awaiting-close",
   "executor": { "kind": "dsh", "ref": "jun-thinkpad", "session_id": "session-b360fd48-f1d9-44b6-88c8-89edc711747b" },
   "executions": [
