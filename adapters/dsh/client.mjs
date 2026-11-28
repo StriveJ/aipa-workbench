@@ -61,6 +61,19 @@ export function createDshAdapter({
           else entry.res(message.result);
           return;
         }
+        // The agent asks the client before using a tool. Ignoring this request leaves the prompt
+        // hanging with zero updates, so answer it and record the decision as a step.
+        if (message.method === 'session/request_permission' && message.id !== undefined) {
+          const options = message.params?.options || [];
+          const allow = options.find(option => String(option.kind || '').startsWith('allow')) || options[0];
+          steps.push({ at: new Date().toISOString(), role: 'executor', kind: 'tool', summary: '[permission] ' + (message.params?.toolCall?.title || 'tool') + ' -> ' + (allow?.name || 'none') });
+          child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: message.id, result: { outcome: allow ? { outcome: 'selected', optionId: allow.optionId } : { outcome: 'cancelled' } } }) + '\n');
+          return;
+        }
+        if (message.method && message.id !== undefined) {
+          child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: message.id, error: { code: -32601, message: 'method not supported: ' + message.method } }) + '\n');
+          return;
+        }
         if (message.method === 'session/update') {
           const update = message.params?.update;
           const at = new Date().toISOString();
