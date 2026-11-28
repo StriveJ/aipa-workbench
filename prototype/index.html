@@ -1,9 +1,9 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>工作台 · UI 预览</title>
+<title>宸ヤ綔鍙?路 UI 棰勮</title>
 <style>
   :root {
     --bg: #f3efe4;
@@ -84,7 +84,7 @@
   .check { display: flex; gap: 8px; font-size: 13px; padding: 5px 0; }
   .check .box { width: 16px; height: 16px; border-radius: 5px; border: 1px solid var(--line); flex: none; margin-top: 2px; }
   .check.done .box { background: var(--green); border-color: var(--green); position: relative; }
-  .check.done .box::after { content: "✓"; color: #fff; font-size: 11px; position: absolute; left: 3px; top: -1px; }
+  .check.done .box::after { content: "鉁?; color: #fff; font-size: 11px; position: absolute; left: 3px; top: -1px; }
   .steps { font-size: 12px; line-height: 1.5; }
   .step { display: flex; gap: 8px; padding: 5px 0; border-bottom: 1px dashed #efe9dc; }
   .step:last-child { border-bottom: 0; }
@@ -103,93 +103,93 @@
   <section class="today" id="today">
     <header>
       <div>
-        <div class="title">今日</div>
-        <div class="sub">11-28 · 待拍板 1 · 进行中 2</div>
-        <div class="ver">v0.1-20261128-150300</div>
+        <div class="title">浠婃棩</div>
+        <div class="sub">11-28 路 寰呮媿鏉?1 路 杩涜涓?2</div>
+        <div class="ver">v0.2-20261128-164000</div>
       </div>
-      <button class="new-btn">+ 新建任务</button>
+      <button class="new-btn">+ 鏂板缓浠诲姟</button>
     </header>
 
     <div class="section">
-      <div class="section-head"><b>待拍板</b><span class="pill amber">1</span></div>
+      <div class="section-head"><b>寰呮媿鏉?/b><span class="pill amber">1</span></div>
       <div class="card">
-        <h3>URD450 视频截获修复</h3>
-        <div class="meta"><span>URD450</span><span>·</span><span>L2</span><span>·</span><span>等你 3 分钟</span></div>
+        <h3>URD450 瑙嗛鎴幏淇</h3>
+        <div class="meta"><span>URD450</span><span>路</span><span>L2</span><span>路</span><span>绛変綘 3 鍒嗛挓</span></div>
         <div class="opts">
-          <div class="opt"><b>1 改超时 5s</b><span class="cost">可回滚 · 影响小</span></div>
-          <div class="opt"><b>2 重启 mediamtx</b><span class="cost">会中断 30s</span></div>
+          <div class="opt"><b>1 鏀硅秴鏃?5s</b><span class="cost">鍙洖婊?路 褰卞搷灏?/span></div>
+          <div class="opt"><b>2 閲嶅惎 mediamtx</b><span class="cost">浼氫腑鏂?30s</span></div>
         </div>
-        <button class="ghost">先放着，晚上再看</button>
+        <button class="ghost">鍏堟斁鐫€锛屾櫄涓婂啀鐪?/button>
       </div>
 
-      <div class="section-head"><b>进行中</b><span class="pill">2</span></div>
+      <div class="section-head"><b>杩涜涓?/b><span class="pill">2</span></div>
       <div class="card" onclick="showDetail()">
-        <h3>AIPA 导入器按轮过滤</h3>
-        <div class="meta"><span>DSH</span><span>·</span><span>L1</span><span>·</span><span>12m</span><span>·</span><span>验证中</span></div>
+        <h3>AIPA 瀵煎叆鍣ㄦ寜杞繃婊?/h3>
+        <div class="meta"><span>DSH</span><span>路</span><span>L1</span><span>路</span><span>12m</span><span>路</span><span>楠岃瘉涓?/span></div>
       </div>
       <div class="card">
-        <h3>T507 镜像版本管理</h3>
-        <div class="meta"><span>WorkBuddy</span><span>·</span><span>L2</span><span>·</span><span>等审批</span></div>
+        <h3>T507 闀滃儚鐗堟湰绠＄悊</h3>
+        <div class="meta"><span>WorkBuddy</span><span>路</span><span>L2</span><span>路</span><span>绛夊鎵?/span></div>
       </div>
 
-      <div class="done-row"><span>今日完成 5</span><span>展开 ›</span></div>
+      <div class="done-row"><span>浠婃棩瀹屾垚 5</span><span>灞曞紑 鈥?/span></div>
     </div>
 
-    <div class="bottom"><span class="active">今日</span><span>任务</span><span>执行器</span><span>台账</span></div>
+    <div class="bottom"><span class="active">浠婃棩</span><span>浠诲姟</span><span>鎵ц鍣?/span><span>鍙拌处</span></div>
   </section>
 
   <section class="detail" id="detail">
     <div class="detail-head">
-      <a class="back" onclick="showToday()">← 返回今日</a>
-      <div class="detail-title">给 import-dsh-transcript 增加按轮过滤</div>
-      <div class="chips"><span class="chip green">AIPA</span><span class="chip">L1</span><span class="chip">DSH</span><span class="chip">已用 12m</span><span class="chip">可回滚</span><span class="chip">v0.1-20261128-150300</span></div>
+      <a class="back" onclick="showToday()">鈫?杩斿洖浠婃棩</a>
+      <div class="detail-title">缁?import-dsh-transcript 澧炲姞鎸夎疆杩囨护</div>
+      <div class="chips"><span class="chip green">AIPA</span><span class="chip">L1</span><span class="chip">DSH</span><span class="chip">宸茬敤 12m</span><span class="chip">鍙洖婊?/span><span class="chip">v0.2-20261128-164000</span></div>
     </div>
 
-    <div class="statebar"><span class="state">queued</span><span>→</span><span class="state">running</span><span>→</span><span class="state on">verifying</span><span>→</span><span class="state">awaiting-close</span></div>
+    <div class="statebar"><span class="state">queued</span><span>鈫?/span><span class="state">running</span><span>鈫?/span><span class="state on">verifying</span><span>鈫?/span><span class="state">awaiting-close</span></div>
 
     <div class="block">
-      <h4>下一步</h4>
-      <div style="font-size:14px;line-height:1.5">等待独立验收：由另一个上下文运行测试并复核参数语义。</div>
+      <h4>涓嬩竴姝?/h4>
+      <div style="font-size:14px;line-height:1.5">绛夊緟鐙珛楠屾敹锛氱敱鍙︿竴涓笂涓嬫枃杩愯娴嬭瘯骞跺鏍稿弬鏁拌涔夈€?/div>
     </div>
 
     <div class="block">
-      <h4>验收标准</h4>
-      <div class="check done"><span class="box"></span>--from-turn/--to-turn 生效，含边界</div>
-      <div class="check done"><span class="box"></span>测试覆盖：区间、单轮、越界、缺省</div>
-      <div class="check"><span class="box"></span>全量测试 0 失败</div>
-      <div class="check"><span class="box"></span>默认行为不变</div>
+      <h4>楠屾敹鏍囧噯</h4>
+      <div class="check done"><span class="box"></span>--from-turn/--to-turn 鐢熸晥锛屽惈杈圭晫</div>
+      <div class="check done"><span class="box"></span>娴嬭瘯瑕嗙洊锛氬尯闂淬€佸崟杞€佽秺鐣屻€佺己鐪?/div>
+      <div class="check"><span class="box"></span>鍏ㄩ噺娴嬭瘯 0 澶辫触</div>
+      <div class="check"><span class="box"></span>榛樿琛屼负涓嶅彉</div>
     </div>
 
     <div class="block approval">
-      <h4>需你拍板（L2 才会出现）</h4>
-      <div style="font-size:13px;line-height:1.5">是否允许把改动提交到个人分支？<br><span style="color:var(--muted);font-size:12px">回滚点：git revert · 不推远程</span></div>
+      <h4>闇€浣犳媿鏉匡紙L2 鎵嶄細鍑虹幇锛?/h4>
+      <div style="font-size:13px;line-height:1.5">鏄惁鍏佽鎶婃敼鍔ㄦ彁浜ゅ埌涓汉鍒嗘敮锛?br><span style="color:var(--muted);font-size:12px">鍥炴粴鐐癸細git revert 路 涓嶆帹杩滅▼</span></div>
       <div class="opts">
-        <div class="opt"><b>允许</b><span class="cost">仅本地提交</span></div>
-        <div class="opt"><b>先看 diff</b><span class="cost">不执行</span></div>
+        <div class="opt"><b>鍏佽</b><span class="cost">浠呮湰鍦版彁浜?/span></div>
+        <div class="opt"><b>鍏堢湅 diff</b><span class="cost">涓嶆墽琛?/span></div>
       </div>
     </div>
 
     <div class="block">
-      <h4>步骤流</h4>
+      <h4>姝ラ娴?/h4>
       <div class="steps">
-        <div class="step"><span class="t">11:31</span><span class="r">执行</span><span>读取脚本与测试，确认参数入口</span></div>
-        <div class="step"><span class="t">11:33</span><span class="r">执行</span><span>修改参数解析与过滤逻辑</span></div>
-        <div class="step"><span class="t">11:36</span><span class="r">执行</span><span>运行定向测试 4 例</span></div>
-        <div class="step"><span class="t">11:38</span><span class="r">验收</span><span>3/4 通过，越界用例待修</span></div>
+        <div class="step"><span class="t">11:31</span><span class="r">鎵ц</span><span>璇诲彇鑴氭湰涓庢祴璇曪紝纭鍙傛暟鍏ュ彛</span></div>
+        <div class="step"><span class="t">11:33</span><span class="r">鎵ц</span><span>淇敼鍙傛暟瑙ｆ瀽涓庤繃婊ら€昏緫</span></div>
+        <div class="step"><span class="t">11:36</span><span class="r">鎵ц</span><span>杩愯瀹氬悜娴嬭瘯 4 渚?/span></div>
+        <div class="step"><span class="t">11:38</span><span class="r">楠屾敹</span><span>3/4 閫氳繃锛岃秺鐣岀敤渚嬪緟淇?/span></div>
       </div>
     </div>
 
     <div class="block">
-      <h4>产物 · 证据</h4>
-      <div class="meta"><span>[diff]</span><span>[测试输出]</span><span>[回滚点]</span></div>
+      <h4>浜х墿 路 璇佹嵁</h4>
+      <div class="meta"><span>[diff]</span><span>[娴嬭瘯杈撳嚭]</span><span>[鍥炴粴鐐筣</span></div>
     </div>
 
     <div class="actions">
-      <button class="secondary">退回执行</button>
-      <button class="primary">确认收尾</button>
+      <button class="secondary">閫€鍥炴墽琛?/button>
+      <button class="primary">纭鏀跺熬</button>
     </div>
 
-    <div class="bottom"><span>今日</span><span class="active">任务</span><span>执行器</span><span>台账</span></div>
+    <div class="bottom"><span>浠婃棩</span><span class="active">浠诲姟</span><span>鎵ц鍣?/span><span>鍙拌处</span></div>
   </section>
 </div>
 
@@ -206,3 +206,4 @@
 </script>
 </body>
 </html>
+
