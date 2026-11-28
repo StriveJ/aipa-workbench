@@ -29,10 +29,10 @@
 **acceptance 条目**：
 
 ```json
-{ "id": "a1", "text": "--from-turn/--to-turn 生效，含边界", "verify": "auto" }
+{ "id": "a1", "text": "--from-turn/--to-turn 生效，含边界", "verify": "auto", "check": { "command": "node --test server/test" } }
 ```
 
-`verify` 取 `auto`（验收者跑命令/测试）或 `manual`（必须你确认）。
+`verify` 取 `auto`（验收者跑 `check.command`）或 `manual`（必须你确认）；`check` 可选，但 `auto` 且没有 `check` 的条目只能人工验。
 
 ### 1.2 execution（一次运行）
 

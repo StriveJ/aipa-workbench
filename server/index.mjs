@@ -11,7 +11,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 export function createApp({ dbPath = ':memory:', adapter = createDshAdapter(), inflight = new Set() } = {}) {
   const version = readFileSync(join(here, '..', 'VERSION'), 'utf8').trim();
   const store = new Store(dbPath);
-  const route = createRouter({ store, version, adapter, inflight });
+  const route = createRouter({ store, version, adapter, inflight, artifactsDir: join(here, '..', 'data', 'artifacts') });
   const server = createServer((req, res) => {
     route(req, res).catch(error => {
       res.writeHead(500, { 'content-type': 'application/json' });

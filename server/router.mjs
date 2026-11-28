@@ -1,5 +1,7 @@
 import { newWorkItem, validateCreate } from './store.mjs';
 import { transition, TERMINAL } from './states.mjs';
+import { collectGitArtifacts } from './artifacts.mjs';
+import { runChecks } from './checks.mjs';
 
 export const LEDGER_ACTION = {
   dispatch: 'dispatched',
@@ -32,7 +34,7 @@ async function readBody(req) {
   try { return JSON.parse(raw); } catch { throw Object.assign(new Error('invalid json'), { status: 400 }); }
 }
 
-export function createRouter({ store, version, adapter = null, inflight = new Set() }) {
+export function createRouter({ store, version, adapter = null, inflight = new Set(), artifactsDir = 'data/artifacts' }) {
   const promptFor = item => {
     const acceptance = (item.acceptance || []).map(entry => '- ' + entry.text + ' (' + entry.verify + ')').join('\n');
     return ['你在执行工作台派发的一个任务。只做任务要求的事，完成后用一句话总结。', '任务：' + item.title, '原始请求：' + item.request, '验收标准：', acceptance].join('\n');
@@ -94,6 +96,10 @@ export function createRouter({ store, version, adapter = null, inflight = new Se
               }
               fresh.state = 'verifying';
               fresh.updated_at = new Date().toISOString();
+              if (body.cwd) {
+                const collected = collectGitArtifacts({ cwd: body.cwd, workItemId: id, rootDir: artifactsDir });
+                if (collected.length) fresh.artifacts.push(...collected);
+              }
               store.update(fresh);
               store.appendLedger({ work_item_id: id, actor: 'executor', action: 'executed', result: String(result.text || '').slice(0, 300), version });
             } catch (error) {
@@ -109,6 +115,24 @@ export function createRouter({ store, version, adapter = null, inflight = new Se
           inflight.add(job);
           job.finally(() => inflight.delete(job));
           return json(res, 202, { item, execution_id: execution.id });
+        }
+        if (req.method === 'POST' && parts[2] === 'check') {
+          const body = await readBody(req);
+          if (item.state !== 'verifying') return json(res, 409, { error: 'cannot check from ' + item.state });
+          const check = runChecks({ item, defaultCwd: body.cwd, rootDir: artifactsDir });
+          if (!check.ran) return json(res, 409, { error: 'no automatic acceptance checks' });
+          item.artifacts.push(...check.artifacts);
+          transition(item, check.passed ? 'pass' : 'fail', { role: 'verifier' });
+          item.updated_at = new Date().toISOString();
+          store.update(item);
+          store.appendLedger({
+            work_item_id: id,
+            actor: 'verifier',
+            action: check.passed ? 'verified' : 'failed',
+            result: check.results.map(result => result.id + ':' + result.exit).join(' '),
+            version,
+          });
+          return json(res, 200, { item, passed: check.passed, results: check.results });
         }
         if (req.method === 'POST' && parts[2] && ACTIONS.has(parts[2])) {
           const action = parts[2];

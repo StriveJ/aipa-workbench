@@ -18,7 +18,15 @@
         "properties": {
           "id": { "type": "string" },
           "text": { "type": "string", "minLength": 1 },
-          "verify": { "enum": ["auto", "manual"] }
+          "verify": { "enum": ["auto", "manual"] },
+          "check": {
+            "type": "object", "additionalProperties": false,
+            "required": ["command"],
+            "properties": {
+              "command": { "type": "string", "minLength": 1 },
+              "cwd": { "type": "string" }
+            }
+          }
         }
       }
     },
