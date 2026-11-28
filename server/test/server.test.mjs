@@ -207,3 +207,22 @@ test('serves the web UI', async () => {
     assert.equal(missing.status, 404);
   });
 });
+
+test('run can select the workbuddy executor', async () => {
+  const seen = [];
+  const adapters = {
+    dsh: { run: async () => { seen.push('dsh'); return { sessionId: 'dsh-1', text: 'dsh', steps: [] }; } },
+    workbuddy: { run: async () => { seen.push('workbuddy'); return { sessionId: 'wb-1', text: 'workbuddy', steps: [] }; } },
+  };
+  await withApp(async (url, app) => {
+    const created = await post(url, '/work-items', task({ phase: 'build' }));
+    const run = await post(url, '/work-items/' + created.body.id + '/run', { role: 'user', executor: 'workbuddy' });
+    assert.equal(run.status, 202);
+    await app.idle();
+    const detail = await get(url, '/work-items/' + created.body.id);
+    assert.equal(detail.body.item.executor.kind, 'workbuddy');
+    assert.equal(detail.body.item.executions[0].executor, 'workbuddy');
+    assert.equal(detail.body.item.executions[0].session_id, 'wb-1');
+    assert.deepEqual(seen, ['workbuddy']);
+  }, { adapters });
+});

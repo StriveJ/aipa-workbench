@@ -35,7 +35,8 @@ async function readBody(req) {
   try { return JSON.parse(raw); } catch { throw Object.assign(new Error('invalid json'), { status: 400 }); }
 }
 
-export function createRouter({ store, version, adapter = null, inflight = new Set(), artifactsDir = 'data/artifacts', webDir = 'web' }) {
+export function createRouter({ store, version, adapters = null, adapter = null, inflight = new Set(), artifactsDir = 'data/artifacts', webDir = 'web' }) {
+  const runners = adapters || (adapter ? { dsh: adapter } : {});
   const staticHandler = serveStatic({ webDir });
   const promptFor = item => {
     const acceptance = (item.acceptance || []).map(entry => '- ' + entry.text + ' (' + entry.verify + ')').join('\n');
@@ -74,20 +75,22 @@ export function createRouter({ store, version, adapter = null, inflight = new Se
         }
         if (req.method === 'POST' && parts[2] === 'run') {
           const body = await readBody(req);
-          if (!adapter) return json(res, 501, { error: 'no executor adapter configured' });
+          const kind = String(body.executor || 'dsh');
+          const runner = runners[kind];
+          if (!runner) return json(res, 501, { error: 'executor not available: ' + kind });
           if (item.phase !== 'build') return json(res, 409, { error: 'plan not finalized; phase=' + item.phase });
           if (!['queued', 'blocked'].includes(item.state)) return json(res, 409, { error: 'cannot run from ' + item.state });
           transition(item, 'dispatch', { role: 'workbench' });
-          const execution = { id: 'ex-' + (item.executions.length + 1), executor: 'dsh', started_at: new Date().toISOString(), result: 'running', steps: [] };
+          const execution = { id: 'ex-' + (item.executions.length + 1), executor: kind, started_at: new Date().toISOString(), result: 'running', steps: [] };
           item.executions.push(execution);
-          item.executor = { kind: 'dsh', ref: 'local' };
+          item.executor = { kind, ref: 'local' };
           item.state = 'running';
           item.updated_at = new Date().toISOString();
           store.update(item);
-          store.appendLedger({ work_item_id: id, actor: 'workbench', action: 'dispatched', result: 'dsh session starting', version });
+          store.appendLedger({ work_item_id: id, actor: 'workbench', action: 'dispatched', result: kind + ' session starting', version });
           const job = (async () => {
             try {
-              const handle = adapter.run({ prompt: promptFor(item), cwd: body.cwd });
+              const handle = runner.run({ prompt: promptFor(item), cwd: body.cwd });
               const result = handle && handle.done ? await handle.done : await handle;
               const fresh = store.get(id);
               const target = (fresh.executions || []).find(entry => entry.id === execution.id);

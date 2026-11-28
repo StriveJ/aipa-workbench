@@ -5,13 +5,15 @@ import { fileURLToPath } from 'node:url';
 import { Store } from './store.mjs';
 import { createRouter } from './router.mjs';
 import { createDshAdapter } from '../adapters/dsh/client.mjs';
+import { createWorkbuddyAdapter } from '../adapters/workbuddy/client.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
-export function createApp({ dbPath = ':memory:', adapter = createDshAdapter(), inflight = new Set() } = {}) {
+export function createApp({ dbPath = ':memory:', adapter = null, adapters = null, inflight = new Set() } = {}) {
   const version = readFileSync(join(here, '..', 'VERSION'), 'utf8').trim();
   const store = new Store(dbPath);
-  const route = createRouter({ store, version, adapter, inflight, artifactsDir: join(here, '..', 'data', 'artifacts'), webDir: join(here, '..', 'web') });
+  const runners = adapters || { dsh: adapter || createDshAdapter(), workbuddy: createWorkbuddyAdapter() };
+  const route = createRouter({ store, version, adapters: runners, inflight, artifactsDir: join(here, '..', 'data', 'artifacts'), webDir: join(here, '..', 'web') });
   const server = createServer((req, res) => {
     route(req, res).catch(error => {
       res.writeHead(500, { 'content-type': 'application/json' });
