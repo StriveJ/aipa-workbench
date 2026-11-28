@@ -46,7 +46,8 @@ VERSION           current version string
   state machine, adapter contract; JSON Schemas and examples under `protocol/`.
 - 2026-11-28: server v0 — zero-dependency control plane (`server/`), action endpoints,
   server-enforced transitions, append-only ledger, 8 tests passing.
-- Next: task card model and state transitions, then one executor adapter.
+- 2026-11-28: adapter v0 — DSH ACP client (dapters/dsh/), POST /work-items/:id/run, async dispatch, ledger executed; real end-to-end run answered in 3.4s.
+- Next: wire the UI to the API, then collect artifacts.
 
 ## Relation to AIPA
 

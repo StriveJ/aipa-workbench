@@ -8,8 +8,8 @@ import { createApp } from '../index.mjs';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const expectedVersion = readFileSync(join(root, 'VERSION'), 'utf8').trim();
 
-async function withApp(run) {
-  const app = createApp();
+async function withApp(run, options = {}) {
+  const app = createApp(options);
   const url = await app.listen();
   try { await run(url, app); } finally { await app.close(); }
 }
@@ -144,4 +144,54 @@ test('ledger can be filtered by work item and unknown items return 404', async (
     const missing = await get(url, '/work-items/wb-19990101-xxxx');
     assert.equal(missing.status, 404);
   });
+});
+
+test('run is refused until the plan phase is build', async () => {
+  await withApp(async url => {
+    const created = await post(url, '/work-items', task());
+    const res = await post(url, '/work-items/' + created.body.id + '/run', { role: 'user' });
+    assert.equal(res.status, 409);
+    assert.match(res.body.error, /plan not finalized/);
+  }, { adapter: { run: async () => { throw new Error('must not run'); } } });
+});
+
+test('run dispatches to the adapter and lands in verifying', async () => {
+  const fake = {
+    run: async ({ prompt }) => ({
+      sessionId: 'sess-test-1',
+      text: 'done: ' + prompt.slice(0, 20),
+      steps: [{ at: new Date().toISOString(), role: 'executor', kind: 'message', summary: 'ok' }],
+    }),
+  };
+  await withApp(async (url, app) => {
+    const created = await post(url, '/work-items', task({ phase: 'build' }));
+    const id = created.body.id;
+    const run = await post(url, '/work-items/' + id + '/run', { role: 'user' });
+    assert.equal(run.status, 202);
+    await app.idle();
+    const detail = await get(url, '/work-items/' + id);
+    assert.equal(detail.body.item.state, 'verifying');
+    const execution = detail.body.item.executions[0];
+    assert.equal(execution.session_id, 'sess-test-1');
+    assert.equal(execution.result, 'done');
+    assert.ok(detail.body.ledger.some(entry => entry.action === 'executed'));
+    const passed = await post(url, '/work-items/' + id + '/pass', { role: 'verifier' });
+    assert.equal(passed.body.item.state, 'awaiting-close');
+    const closed = await post(url, '/work-items/' + id + '/close', { role: 'user' });
+    assert.equal(closed.body.item.state, 'done');
+  }, { adapter: fake });
+});
+
+test('a failing adapter leaves the task blocked with a ledger record', async () => {
+  const fake = { run: async () => { throw new Error('spawn failed'); } };
+  await withApp(async (url, app) => {
+    const created = await post(url, '/work-items', task({ phase: 'build' }));
+    const id = created.body.id;
+    const run = await post(url, '/work-items/' + id + '/run', { role: 'user' });
+    assert.equal(run.status, 202);
+    await app.idle();
+    const detail = await get(url, '/work-items/' + id);
+    assert.equal(detail.body.item.state, 'blocked');
+    assert.ok(detail.body.ledger.some(entry => entry.action === 'blocked'));
+  }, { adapter: fake });
 });

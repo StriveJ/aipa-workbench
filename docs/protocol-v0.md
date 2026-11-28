@@ -68,7 +68,7 @@ v1 审批超时 = 一直等，不自动决定。
 
 ```json
 { "id": "lg-1", "at": "...", "work_item_id": "wb-...", "actor": "user|workbench|executor|verifier",
-  "action": "created|dispatched|acknowledged|requested-approval|approved|rejected|verified|failed|closed|reopened|blocked|cancelled|denied|corrected",
+  "action": "created|dispatched|acknowledged|requested-approval|approved|rejected|executed|verified|failed|closed|reopened|blocked|cancelled|denied|corrected",
   "basis": "ap-1 或 permission id 或 null", "result": "...", "version": "v0.3-..." }
 ```
 

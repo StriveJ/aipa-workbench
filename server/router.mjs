@@ -1,4 +1,4 @@
-﻿import { newWorkItem, validateCreate } from './store.mjs';
+import { newWorkItem, validateCreate } from './store.mjs';
 import { transition, TERMINAL } from './states.mjs';
 
 export const LEDGER_ACTION = {
@@ -32,7 +32,12 @@ async function readBody(req) {
   try { return JSON.parse(raw); } catch { throw Object.assign(new Error('invalid json'), { status: 400 }); }
 }
 
-export function createRouter({ store, version }) {
+export function createRouter({ store, version, adapter = null, inflight = new Set() }) {
+  const promptFor = item => {
+    const acceptance = (item.acceptance || []).map(entry => '- ' + entry.text + ' (' + entry.verify + ')').join('\n');
+    return ['你在执行工作台派发的一个任务。只做任务要求的事，完成后用一句话总结。', '任务：' + item.title, '原始请求：' + item.request, '验收标准：', acceptance].join('\n');
+  };
+
   return async function route(req, res) {
     const url = new URL(req.url, 'http://localhost');
     const parts = url.pathname.split('/').filter(Boolean);
@@ -61,6 +66,49 @@ export function createRouter({ store, version }) {
         if (!item) return json(res, 404, { error: 'work item not found', id });
         if (req.method === 'GET' && parts.length === 2) {
           return json(res, 200, { item, ledger: store.ledger(id) });
+        }
+        if (req.method === 'POST' && parts[2] === 'run') {
+          const body = await readBody(req);
+          if (!adapter) return json(res, 501, { error: 'no executor adapter configured' });
+          if (item.phase !== 'build') return json(res, 409, { error: 'plan not finalized; phase=' + item.phase });
+          if (!['queued', 'blocked'].includes(item.state)) return json(res, 409, { error: 'cannot run from ' + item.state });
+          transition(item, 'dispatch', { role: 'workbench' });
+          const execution = { id: 'ex-' + (item.executions.length + 1), executor: 'dsh', started_at: new Date().toISOString(), result: 'running', steps: [] };
+          item.executions.push(execution);
+          item.executor = { kind: 'dsh', ref: 'local' };
+          item.state = 'running';
+          item.updated_at = new Date().toISOString();
+          store.update(item);
+          store.appendLedger({ work_item_id: id, actor: 'workbench', action: 'dispatched', result: 'dsh session starting', version });
+          const job = (async () => {
+            try {
+              const handle = adapter.run({ prompt: promptFor(item), cwd: body.cwd });
+              const result = handle && handle.done ? await handle.done : await handle;
+              const fresh = store.get(id);
+              const target = (fresh.executions || []).find(entry => entry.id === execution.id);
+              if (target) {
+                target.session_id = result.sessionId;
+                target.ended_at = new Date().toISOString();
+                target.result = 'done';
+                target.steps = result.steps || [];
+              }
+              fresh.state = 'verifying';
+              fresh.updated_at = new Date().toISOString();
+              store.update(fresh);
+              store.appendLedger({ work_item_id: id, actor: 'executor', action: 'executed', result: String(result.text || '').slice(0, 300), version });
+            } catch (error) {
+              const fresh = store.get(id);
+              const target = (fresh.executions || []).find(entry => entry.id === execution.id);
+              if (target) { target.ended_at = new Date().toISOString(); target.result = 'failed'; }
+              fresh.state = 'blocked';
+              fresh.updated_at = new Date().toISOString();
+              store.update(fresh);
+              store.appendLedger({ work_item_id: id, actor: 'executor', action: 'blocked', result: error.message.slice(0, 300), version });
+            }
+          })();
+          inflight.add(job);
+          job.finally(() => inflight.delete(job));
+          return json(res, 202, { item, execution_id: execution.id });
         }
         if (req.method === 'POST' && parts[2] && ACTIONS.has(parts[2])) {
           const action = parts[2];

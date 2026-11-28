@@ -4,13 +4,14 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Store } from './store.mjs';
 import { createRouter } from './router.mjs';
+import { createDshAdapter } from '../adapters/dsh/client.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
-export function createApp({ dbPath = ':memory:' } = {}) {
+export function createApp({ dbPath = ':memory:', adapter = createDshAdapter(), inflight = new Set() } = {}) {
   const version = readFileSync(join(here, '..', 'VERSION'), 'utf8').trim();
   const store = new Store(dbPath);
-  const route = createRouter({ store, version });
+  const route = createRouter({ store, version, adapter, inflight });
   const server = createServer((req, res) => {
     route(req, res).catch(error => {
       res.writeHead(500, { 'content-type': 'application/json' });
@@ -27,6 +28,7 @@ export function createApp({ dbPath = ':memory:' } = {}) {
     close() {
       return new Promise(resolve => server.close(() => { store.close(); resolve(); }));
     },
+    async idle() { await Promise.allSettled([...inflight]); },
   };
 }
 
