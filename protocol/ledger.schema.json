@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/StriveJ/aipa-workbench/protocol/ledger.schema.json",
+  "title": "LedgerEntry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "at", "work_item_id", "actor", "action", "result", "version"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^lg-" },
+    "at": { "type": "string", "format": "date-time" },
+    "work_item_id": { "type": "string", "pattern": "^wb-" },
+    "actor": { "enum": ["user", "workbench", "executor", "verifier"] },
+    "action": {
+      "enum": ["created", "dispatched", "approved", "rejected", "verified", "closed", "rolled-back", "blocked", "cancelled", "corrected"]
+    },
+    "basis": { "type": ["string", "null"] },
+    "result": { "type": "string" },
+    "corrects": { "type": "string" },
+    "protocol": { "type": "string", "pattern": "^0\\.[0-9]+$" },
+    "version": { "type": "string", "pattern": "^v[0-9]+\\.[0-9]+-[0-9]{8}-[0-9]{6}$" }
+  }
+}

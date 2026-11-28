@@ -1,0 +1,11 @@
+{
+  "id": "lg-20261128-0001",
+  "at": "2026-11-28T03:38:00Z",
+  "work_item_id": "wb-20261128-a1b2",
+  "actor": "verifier",
+  "action": "verified",
+  "basis": null,
+  "result": "3/4 passed; boundary case needs a fix",
+  "protocol": "0.1",
+  "version": "v0.3-20261128-170000"
+}

@@ -42,6 +42,8 @@ VERSION           current version string
 ## Status
 
 - 2026-11-28: UI prototype (today + task detail), version rule fixed, repository created.
+- 2026-11-28: protocol v0.1 — work item / execution / artifact / approval / ledger / permission,
+  state machine, adapter contract; JSON Schemas and examples under `protocol/`.
 - Next: task card model and state transitions, then one executor adapter.
 
 ## Relation to AIPA
