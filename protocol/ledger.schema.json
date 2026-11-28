@@ -11,7 +11,7 @@
     "work_item_id": { "type": "string", "pattern": "^wb-" },
     "actor": { "enum": ["user", "workbench", "executor", "verifier"] },
     "action": {
-      "enum": ["created", "dispatched", "approved", "rejected", "verified", "closed", "rolled-back", "blocked", "cancelled", "corrected"]
+      "enum": ["created", "dispatched", "acknowledged", "requested-approval", "approved", "rejected", "verified", "failed", "closed", "reopened", "rolled-back", "blocked", "cancelled", "denied", "corrected"]
     },
     "basis": { "type": ["string", "null"] },
     "result": { "type": "string" },

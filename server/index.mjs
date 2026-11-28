@@ -1,0 +1,41 @@
+import { createServer } from 'node:http';
+import { mkdirSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { Store } from './store.mjs';
+import { createRouter } from './router.mjs';
+
+const here = dirname(fileURLToPath(import.meta.url));
+
+export function createApp({ dbPath = ':memory:' } = {}) {
+  const version = readFileSync(join(here, '..', 'VERSION'), 'utf8').trim();
+  const store = new Store(dbPath);
+  const route = createRouter({ store, version });
+  const server = createServer((req, res) => {
+    route(req, res).catch(error => {
+      res.writeHead(500, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ error: error.message }));
+    });
+  });
+  return {
+    server,
+    store,
+    version,
+    listen(port = 0) {
+      return new Promise(resolve => server.listen(port, '127.0.0.1', () => resolve('http://127.0.0.1:' + server.address().port)));
+    },
+    close() {
+      return new Promise(resolve => server.close(() => { store.close(); resolve(); }));
+    },
+  };
+}
+
+const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
+if (isMain) {
+  const dataDir = join(here, '..', 'data');
+  mkdirSync(dataDir, { recursive: true });
+  const app = createApp({ dbPath: process.env.WB_DB || join(dataDir, 'workbench.db') });
+  const port = Number(process.env.PORT || 4318);
+  const url = await app.listen(port);
+  console.log(JSON.stringify({ status: 'ready', url, version: app.version, db: process.env.WB_DB || join(dataDir, 'workbench.db') }));
+}

@@ -1,0 +1,14 @@
+﻿{
+  "name": "aipa-workbench",
+  "private": true,
+  "type": "module",
+  "description": "Personal control plane for dispatching tasks to local agents",
+  "scripts": {
+    "start": "node server/index.mjs",
+    "test": "node --test server/test/server.test.mjs"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
+
