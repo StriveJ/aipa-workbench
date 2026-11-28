@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工作台</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="phone">
+  <header>
+    <div>
+      <div class="title" id="page-title">今日</div>
+      <div class="sub" id="sub">加载中…</div>
+      <div class="ver" id="version"></div>
+    </div>
+    <button class="new-btn" id="toggle-new">+ 新建任务</button>
+  </header>
+
+  <section id="new-form" class="block hidden">
+    <h4>新建任务</h4>
+    <label>标题<input id="f-title" placeholder="动词开头，一段工作"></label>
+    <label>项目<input id="f-project" placeholder="AIPA / workbench"></label>
+    <label>请求<textarea id="f-request" rows="3" placeholder="你原本想说的话"></textarea></label>
+    <label>闸门
+      <select id="f-gate"><option>L0</option><option selected>L1</option><option>L2</option><option>L3</option></select>
+    </label>
+    <label>验收标准<input id="f-acceptance" placeholder="可验证的一条"></label>
+    <label>验收命令（可选）<input id="f-check" placeholder="node --test server/test"></label>
+    <label>执行目录<input id="f-cwd" placeholder="D:\code\..."></label>
+    <button class="primary" id="create">创建</button>
+  </section>
+
+  <main id="today">
+    <div class="section-head"><b>待拍板</b><span class="pill amber" id="count-approval">0</span></div>
+    <div id="list-approval"></div>
+    <div class="section-head"><b>进行中</b><span class="pill" id="count-active">0</span></div>
+    <div id="list-active"></div>
+    <div class="section-head"><b>今日完成</b><span class="pill" id="count-done">0</span></div>
+    <div id="list-done"></div>
+  </main>
+
+  <section id="detail" class="detail hidden">
+    <a class="back" id="back">← 返回今日</a>
+    <div class="detail-title" id="d-title"></div>
+    <div class="chips" id="d-chips"></div>
+    <div class="block"><h4>下一步</h4><div id="d-next"></div></div>
+    <div class="block"><h4>验收标准</h4><div id="d-acceptance"></div></div>
+    <div class="block"><h4>执行与步骤</h4><div id="d-executions" class="steps"></div></div>
+    <div class="block"><h4>产物 · 证据</h4><div id="d-artifacts" class="meta"></div></div>
+    <div class="block"><h4>台账</h4><div id="d-ledger" class="steps"></div></div>
+    <div class="actions" id="d-actions"></div>
+  </section>
+
+  <div class="bottom"><span class="active">今日</span><span>任务</span><span>执行器</span><span>台账</span></div>
+</div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

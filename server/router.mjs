@@ -2,6 +2,7 @@ import { newWorkItem, validateCreate } from './store.mjs';
 import { transition, TERMINAL } from './states.mjs';
 import { collectGitArtifacts } from './artifacts.mjs';
 import { runChecks } from './checks.mjs';
+import { serveStatic } from './static.mjs';
 
 export const LEDGER_ACTION = {
   dispatch: 'dispatched',
@@ -34,7 +35,8 @@ async function readBody(req) {
   try { return JSON.parse(raw); } catch { throw Object.assign(new Error('invalid json'), { status: 400 }); }
 }
 
-export function createRouter({ store, version, adapter = null, inflight = new Set(), artifactsDir = 'data/artifacts' }) {
+export function createRouter({ store, version, adapter = null, inflight = new Set(), artifactsDir = 'data/artifacts', webDir = 'web' }) {
+  const staticHandler = serveStatic({ webDir });
   const promptFor = item => {
     const acceptance = (item.acceptance || []).map(entry => '- ' + entry.text + ' (' + entry.verify + ')').join('\n');
     return ['你在执行工作台派发的一个任务。只做任务要求的事，完成后用一句话总结。', '任务：' + item.title, '原始请求：' + item.request, '验收标准：', acceptance].join('\n');
@@ -44,6 +46,7 @@ export function createRouter({ store, version, adapter = null, inflight = new Se
     const url = new URL(req.url, 'http://localhost');
     const parts = url.pathname.split('/').filter(Boolean);
     try {
+      if (staticHandler(req, res)) return;
       if (req.method === 'GET' && url.pathname === '/version') {
         return json(res, 200, { version, protocol: '0.1' });
       }

@@ -195,3 +195,15 @@ test('a failing adapter leaves the task blocked with a ledger record', async () 
     assert.ok(detail.body.ledger.some(entry => entry.action === 'blocked'));
   }, { adapter: fake });
 });
+
+test('serves the web UI', async () => {
+  await withApp(async url => {
+    const html = await fetch(url + '/');
+    assert.equal(html.status, 200);
+    assert.match(html.headers.get('content-type'), /text\/html/);
+    const js = await fetch(url + '/app.js');
+    assert.equal(js.status, 200);
+    const missing = await fetch(url + '/nope.js');
+    assert.equal(missing.status, 404);
+  });
+});

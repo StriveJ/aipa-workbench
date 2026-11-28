@@ -1,0 +1,28 @@
+import { readFileSync } from 'node:fs';
+import { extname, join } from 'node:path';
+
+const TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+};
+const ALLOWED = new Set(['/index.html', '/app.js', '/style.css']);
+
+export function serveStatic({ webDir }) {
+  return function tryServe(req, res) {
+    if (req.method !== 'GET') return false;
+    const url = new URL(req.url, 'http://localhost');
+    const path = url.pathname === '/' ? '/index.html' : url.pathname;
+    if (!ALLOWED.has(path)) return false;
+    try {
+      const body = readFileSync(join(webDir, path.slice(1)));
+      res.writeHead(200, { 'content-type': TYPES[extname(path)] || 'application/octet-stream', 'content-length': body.length });
+      res.end(body);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+}

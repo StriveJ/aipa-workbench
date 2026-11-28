@@ -48,7 +48,8 @@ VERSION           current version string
   server-enforced transitions, append-only ledger, 8 tests passing.
 - 2026-11-28: adapter v0 — DSH ACP client (dapters/dsh/), POST /work-items/:id/run, async dispatch, ledger executed; real end-to-end run answered in 3.4s.
 - 2026-11-28: artifacts + independent verification — git diff/status captured with sha256; POST /work-items/:id/check runs acceptance commands and moves pass/fail; real e2e reached done.
-- Next: wire the UI to the API, or add the WorkBuddy adapter.
+- 2026-11-28: live UI — server serves web/, today page groups by state, detail runs/verifies/closes tasks; 16 tests passing.
+- Next: run three real tasks through the UI, then add the WorkBuddy adapter.
 
 ## Relation to AIPA
 
