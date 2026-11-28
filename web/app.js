@@ -174,6 +174,28 @@ async function open(id, silent = false) {
     acceptance.append(row);
   }
 
+  const checks = $('d-checks');
+  checks.innerHTML = '';
+  if (!(item.checks || []).length) checks.textContent = '暂无自动验收结果';
+  for (const check of item.checks || []) {
+    const row = document.createElement('div');
+    row.className = 'check-result';
+    const status = document.createElement('span');
+    status.className = 'check-status ' + (check.ok ? 'pass' : 'fail');
+    status.textContent = check.ok ? '通过' : '失败';
+    const body = document.createElement('div');
+    body.className = 'check-body';
+    const command = document.createElement('div');
+    command.className = 'check-command';
+    command.textContent = check.command || '';
+    const meta = document.createElement('div');
+    meta.className = 'check-meta';
+    meta.textContent = `${check.id || ''} · 退出码 ${check.exit}`;
+    body.append(command, meta);
+    row.append(status, body);
+    checks.append(row);
+  }
+
   const executions = $('d-executions');
   executions.innerHTML = '';
   for (const execution of item.executions || []) {

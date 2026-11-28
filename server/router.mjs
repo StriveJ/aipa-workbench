@@ -128,6 +128,7 @@ export function createRouter({ store, version, adapters = null, adapter = null, 
           const check = runChecks({ item, defaultCwd: body.cwd, rootDir: artifactsDir });
           if (!check.ran) return json(res, 409, { error: 'no automatic acceptance checks' });
           item.artifacts.push(...check.artifacts);
+          item.checks = check.results;
           transition(item, check.passed ? 'pass' : 'fail', { role: 'verifier' });
           item.updated_at = new Date().toISOString();
           store.update(item);

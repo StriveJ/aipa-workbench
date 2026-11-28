@@ -49,6 +49,14 @@ button { font-family: inherit; }
 .chip.green { background: var(--green-soft); color: var(--green); border-color: transparent; }
 .check { display: flex; gap: 8px; font-size: 13px; padding: 5px 0; }
 .check .box { width: 16px; height: 16px; border-radius: 5px; border: 1px solid var(--line); flex: none; margin-top: 2px; }
+.check-result { display: flex; gap: 8px; align-items: flex-start; padding: 5px 0; border-bottom: 1px dashed #efe9dc; font-size: 13px; }
+.check-result:last-child { border-bottom: 0; }
+.check-status { flex: none; border-radius: 999px; padding: 2px 8px; font-size: 11px; font-weight: 600; }
+.check-status.pass { background: var(--green-soft); color: var(--green); }
+.check-status.fail { background: #f8e2df; color: #a3372c; }
+.check-body { min-width: 0; }
+.check-command { font-family: "Cascadia Code", Consolas, monospace; font-size: 12px; overflow-wrap: anywhere; }
+.check-meta { color: var(--muted); font-size: 11px; margin-top: 2px; }
 .steps { font-size: 12px; line-height: 1.5; }
 .step { display: flex; gap: 8px; padding: 4px 0; border-bottom: 1px dashed #efe9dc; }
 .step:last-child { border-bottom: 0; }

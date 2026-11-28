@@ -95,6 +95,21 @@
         }
       }
     },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "text", "command", "exit", "ok"],
+        "properties": {
+          "id": { "type": "string" },
+          "text": { "type": "string" },
+          "command": { "type": "string" },
+          "exit": { "type": "integer" },
+          "ok": { "type": "boolean" },
+          "artifact": { "type": "string" }
+        }
+      }
+    },
     "approvals": {
       "type": "array",
       "items": {

@@ -96,6 +96,7 @@ export function newWorkItem(input, version) {
     executor: null,
     executions: [],
     artifacts: [],
+    checks: [],
     approvals: [],
     rollback: null,
     failures: 0,

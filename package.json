@@ -5,7 +5,7 @@
   "description": "Personal control plane for dispatching tasks to local agents",
   "scripts": {
     "start": "node server/index.mjs",
-    "test": "node --test server/test/server.test.mjs server/test/filter.test.mjs"
+    "test": "node --test server/test/server.test.mjs server/test/filter.test.mjs server/test/check-results.test.mjs"
   },
   "engines": {
     "node": ">=24"
