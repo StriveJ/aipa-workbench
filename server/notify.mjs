@@ -22,9 +22,8 @@ function stamp() {
 }
 
 function decideLink(item, baseUrl) {
-  const next = '/decide?id=' + item.id;
-  const token = process.env.WB_ACCESS_TOKEN;
-  return token ? baseUrl + '/auth?k=' + encodeURIComponent(token) + '&next=' + encodeURIComponent(next) : baseUrl + next;
+  // Plain link: the session comes from Passkey login, not from a token in the message.
+  return baseUrl + '/decide?id=' + item.id;
 }
 
 export function formatDecisionCard(item, { baseUrl = 'http://127.0.0.1:4318' } = {}) {
