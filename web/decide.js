@@ -26,7 +26,12 @@ async function load() {
   if (!id) return done('链接不完整', '缺少任务 id');
   let body;
   try {
-    body = await (await fetch('/work-items/' + id)).json();
+    const response = await fetch('/work-items/' + id);
+    if (response.status === 401) {
+      location.replace('/login?next=' + encodeURIComponent(location.pathname + location.search));
+      return;
+    }
+    body = await response.json();
   } catch (error) {
     return done('加载失败', error.message);
   }

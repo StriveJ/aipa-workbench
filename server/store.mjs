@@ -19,6 +19,11 @@ CREATE TABLE IF NOT EXISTS ledger (
   protocol TEXT NOT NULL,
   version TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS passkeys (
+  id TEXT PRIMARY KEY,
+  data TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
 CREATE INDEX IF NOT EXISTS ledger_item ON ledger(work_item_id, at);
 `;
 
@@ -77,6 +82,21 @@ export class Store {
       ? this.db.prepare('SELECT * FROM ledger WHERE work_item_id = ? ORDER BY at ASC, id ASC').all(workItemId)
       : this.db.prepare('SELECT * FROM ledger ORDER BY at ASC, id ASC LIMIT 500').all();
     return rows;
+  }
+
+  putPasskey(credential) {
+    this.db.prepare('INSERT OR REPLACE INTO passkeys (id, data, created_at) VALUES (?, ?, ?)')
+      .run(credential.id, JSON.stringify(credential), new Date().toISOString());
+    return credential;
+  }
+
+  listPasskeys() {
+    return this.db.prepare('SELECT data FROM passkeys ORDER BY created_at ASC').all().map(row => JSON.parse(row.data));
+  }
+
+  getPasskey(id) {
+    const row = this.db.prepare('SELECT data FROM passkeys WHERE id = ?').get(id);
+    return row ? JSON.parse(row.data) : null;
   }
 
   close() { this.db.close(); }

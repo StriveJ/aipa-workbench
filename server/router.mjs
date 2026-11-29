@@ -5,6 +5,7 @@ import { runChecks } from './checks.mjs';
 import { serveStatic } from './static.mjs';
 import { validateDecision } from './decision.mjs';
 import { hasAccess, setSessionCookie, tokenFromEnv } from './auth.mjs';
+import { loginOptions, registrationOptions, verifyLogin, verifyRegistration } from './passkey.mjs';
 
 export const LEDGER_ACTION = {
   dispatch: 'dispatched',
@@ -60,8 +61,41 @@ export function createRouter({ store, version, adapters = null, adapter = null, 
         res.writeHead(302, { location: next });
         return res.end();
       }
-      if (url.pathname !== '/version' && !hasAccess(req, url)) {
+      const publicPath = url.pathname === '/version' || url.pathname.startsWith('/passkey/login/');
+      if (!publicPath && !hasAccess(req, url)) {
+        if (req.method === 'GET' && !url.pathname.startsWith('/passkey/') && !url.pathname.startsWith('/work-items') && url.pathname !== '/debt' && url.pathname !== '/notify/test') {
+          res.writeHead(302, { location: '/login?next=' + encodeURIComponent(url.pathname + url.search) });
+          return res.end();
+        }
         return json(res, 401, { error: 'unauthorized' });
+      }
+
+      if (url.pathname === '/passkey/login/options' && req.method === 'POST') {
+        const { flowId, options } = await loginOptions(store);
+        return json(res, 200, { flowId, options });
+      }
+      if (url.pathname === '/passkey/login/verify' && req.method === 'POST') {
+        const body = await readBody(req);
+        try {
+          await verifyLogin(store, body);
+          setSessionCookie(res, tokenFromEnv());
+          return json(res, 200, { ok: true });
+        } catch (error) {
+          return json(res, 400, { error: error.message });
+        }
+      }
+      if (url.pathname === '/passkey/register/options' && req.method === 'POST') {
+        const { flowId, options } = await registrationOptions(store);
+        return json(res, 200, { flowId, options });
+      }
+      if (url.pathname === '/passkey/register/verify' && req.method === 'POST') {
+        const body = await readBody(req);
+        try {
+          const result = await verifyRegistration(store, body);
+          return json(res, 200, { ok: true, id: result.id });
+        } catch (error) {
+          return json(res, 400, { error: error.message });
+        }
       }
       if (req.method === 'GET' && url.pathname === '/version') {
         return json(res, 200, { version, protocol: '0.1' });

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>注册 Passkey · AIPA 工作台</title>
+<link rel="stylesheet" href="/decide.css">
+<style>
+  .login{max-width:420px;margin:12vh auto 0;text-align:center;padding:0 8px}
+  .login .mark{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,var(--green),#1e6b4c);display:grid;place-items:center;color:#04231a;font-weight:900;font-size:22px;margin:0 auto 18px}
+  .login h1{font-size:22px;margin:0 0 8px}
+  .login p{color:var(--muted);font-size:12px;line-height:1.7;margin:0 0 22px}
+  .login button{width:100%;border:0;border-radius:14px;padding:15px;font-size:15px;font-weight:700;background:linear-gradient(135deg,var(--green),#2aa877);color:#04231a}
+  .login .err{color:#ffb3b3;font-size:12px;margin-top:14px;min-height:16px}
+</style>
+</head>
+<body>
+<main class="login">
+  <div class="mark">A</div>
+  <h1>注册 Passkey</h1>
+  <p>这个设备会成为你的登录钥匙。注册后，通知链接不再需要令牌，直接打开拍板页。</p>
+  <button id="go">注册这台设备</button>
+  <div class="err" id="err"></div>
+</main>
+<script type="module" src="/setup.js"></script>
+</body>
+</html>

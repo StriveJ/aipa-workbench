@@ -8,13 +8,17 @@ const TYPES = {
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
 };
-const ALLOWED = new Set(['/index.html', '/app.js', '/style.css', '/decide.html', '/decide.js', '/decide.css']);
+const ALLOWED = new Set(['/index.html', '/app.js', '/style.css', '/decide.html', '/decide.js', '/decide.css', '/login.html', '/login.js', '/setup.html', '/setup.js']);
 
 export function serveStatic({ webDir }) {
   return function tryServe(req, res) {
     if (req.method !== 'GET') return false;
     const url = new URL(req.url, 'http://localhost');
-    const path = url.pathname === '/' ? '/index.html' : url.pathname === '/decide' ? '/decide.html' : url.pathname;
+    const path = url.pathname === '/' ? '/index.html'
+      : url.pathname === '/decide' ? '/decide.html'
+      : url.pathname === '/login' ? '/login.html'
+      : url.pathname === '/setup' ? '/setup.html'
+      : url.pathname;
     if (!ALLOWED.has(path)) return false;
     try {
       const body = readFileSync(join(webDir, path.slice(1)));

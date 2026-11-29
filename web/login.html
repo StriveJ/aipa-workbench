@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>登录 · AIPA 工作台</title>
+<link rel="stylesheet" href="/decide.css">
+<style>
+  .login{max-width:420px;margin:12vh auto 0;text-align:center;padding:0 8px}
+  .login .mark{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,var(--green),#1e6b4c);display:grid;place-items:center;color:#04231a;font-weight:900;font-size:22px;margin:0 auto 18px}
+  .login h1{font-size:22px;margin:0 0 8px}
+  .login p{color:var(--muted);font-size:12px;line-height:1.7;margin:0 0 22px}
+  .login button{width:100%;border:0;border-radius:14px;padding:15px;font-size:15px;font-weight:700;background:linear-gradient(135deg,var(--green),#2aa877);color:#04231a}
+  .login .err{color:#ffb3b3;font-size:12px;margin-top:14px;min-height:16px}
+  .login .hint{color:var(--muted);font-size:10px;margin-top:22px}
+</style>
+</head>
+<body>
+<main class="login">
+  <div class="mark">A</div>
+  <h1>AIPA 工作台</h1>
+  <p>用设备上的 Passkey 登录：指纹、面容或系统 PIN。没有 Passkey 时，从通知里的链接进入一次即可注册。</p>
+  <button id="go">用 Passkey 登录</button>
+  <div class="err" id="err"></div>
+  <div class="hint">登录状态保留 30 天 · 换设备需重新注册</div>
+</main>
+<script type="module" src="/login.js"></script>
+</body>
+</html>
