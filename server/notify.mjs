@@ -12,12 +12,22 @@ export function loadWecomConfig(root) {
   }
 }
 
+function stamp() {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
+  }).formatToParts(new Date());
+  const value = Object.fromEntries(parts.map(part => [part.type, part.value]));
+  return value.year + '-' + value.month + '-' + value.day + ' ' + value.hour + ':' + value.minute + ':' + value.second;
+}
+
 export function formatDecisionCard(item, { baseUrl = 'http://127.0.0.1:4318' } = {}) {
   const decision = item.decision || {};
   const percent = Math.round((decision.confidence ?? 0) * 100);
   const ruledOut = (decision.ruled_out || []).map(entry => '· ' + entry.option + '：' + entry.reason).join('\n');
   return [
     '**待你拍板：' + item.title + '**',
+    '> 发送于 ' + stamp() + ' · ' + item.id,
     '> 推荐：' + (decision.recommendation || '（缺失）'),
     '> 把握：' + percent + '% · 错了的代价：' + (decision.cost_of_wrong || '未知'),
     '> <font color="warning">反方：' + (decision.counterargument || '（缺失）') + '</font>',
