@@ -226,3 +226,13 @@ test('run can select the workbuddy executor', async () => {
     assert.deepEqual(seen, ['workbuddy']);
   }, { adapters });
 });
+
+test('serves the decision page', async () => {
+  await withApp(async url => {
+    const html = await fetch(url + '/decide.html');
+    assert.equal(html.status, 200);
+    assert.match(html.headers.get('content-type'), /text\/html/);
+    const js = await fetch(url + '/decide.js');
+    assert.equal(js.status, 200);
+  });
+});

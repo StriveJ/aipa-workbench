@@ -27,7 +27,11 @@ export function createApp({ dbPath = ':memory:', adapter = null, adapters = null
     store,
     version,
     listen(port = 0) {
-      return new Promise(resolve => server.listen(port, '127.0.0.1', () => resolve('http://127.0.0.1:' + server.address().port)));
+      const host = process.env.HOST || '127.0.0.1';
+      return new Promise(resolve => server.listen(port, host, () => {
+        const address = server.address();
+        resolve(process.env.WB_PUBLIC_URL || ('http://' + (host === '0.0.0.0' ? '127.0.0.1' : host) + ':' + address.port));
+      }));
     },
     close() {
       return new Promise(resolve => server.close(() => { store.close(); resolve(); }));

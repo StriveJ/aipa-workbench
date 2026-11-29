@@ -25,7 +25,7 @@ test('decision card markdown carries the counterargument and a link', () => {
   assert.match(text, /待你拍板/);
   assert.match(text, /它可能永远不被使用/);
   assert.match(text, /82%/);
-  assert.match(text, /https:\/\/wb\.example\/\?id=wb-20261129-abcd/);
+  assert.match(text, /https:\/\/wb\.example\/decide\?id=wb-20261129-abcd/);
   assert.match(text, /全量重导/);
 });
 
