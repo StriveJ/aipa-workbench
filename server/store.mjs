@@ -45,7 +45,8 @@ export class Store {
     return items.filter(item =>
       (!filter.state || item.state === filter.state) &&
       (!filter.project || item.project === filter.project) &&
-      (!filter.phase || item.phase === filter.phase));
+      (!filter.phase || item.phase === filter.phase) &&
+      (!filter.space || item.space === filter.space));
   }
 
   update(item) {
@@ -89,6 +90,9 @@ export function newWorkItem(input, version) {
     title: String(input.title || '').trim(),
     project: String(input.project || '').trim(),
     request: String(input.request || '').trim(),
+    space: input.space === 'life' ? 'life' : 'work',
+    challenge_level: input.challenge_level || 'radical',
+    decision: null,
     acceptance: input.acceptance,
     gate: input.gate,
     phase: input.phase || 'planning',
@@ -111,6 +115,8 @@ export function validateCreate(input) {
   const problems = [];
   for (const key of ['title', 'project', 'request']) if (!input[key] || !String(input[key]).trim()) problems.push(key + ' required');
   if (!['L0', 'L1', 'L2', 'L3'].includes(input.gate)) problems.push('gate must be L0..L3');
+  if (input.space && !['work', 'life'].includes(input.space)) problems.push('space must be work|life');
+  if (input.challenge_level && !['gentle', 'direct', 'radical'].includes(input.challenge_level)) problems.push('challenge_level must be gentle|direct|radical');
   if (!Array.isArray(input.acceptance) || input.acceptance.length === 0) problems.push('acceptance requires at least one item');
   if (Array.isArray(input.acceptance)) {
     for (const item of input.acceptance) {

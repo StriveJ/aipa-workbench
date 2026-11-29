@@ -3,6 +3,7 @@ import { transition, TERMINAL } from './states.mjs';
 import { collectGitArtifacts } from './artifacts.mjs';
 import { runChecks } from './checks.mjs';
 import { serveStatic } from './static.mjs';
+import { validateDecision } from './decision.mjs';
 
 export const LEDGER_ACTION = {
   dispatch: 'dispatched',
@@ -52,7 +53,12 @@ export function createRouter({ store, version, adapters = null, adapter = null, 
         return json(res, 200, { version, protocol: '0.1' });
       }
       if (req.method === 'GET' && url.pathname === '/work-items') {
-        const items = store.list({ state: url.searchParams.get('state') || undefined, project: url.searchParams.get('project') || undefined, phase: url.searchParams.get('phase') || undefined });
+        const items = store.list({
+          state: url.searchParams.get('state') || undefined,
+          project: url.searchParams.get('project') || undefined,
+          phase: url.searchParams.get('phase') || undefined,
+          space: url.searchParams.get('space') || undefined,
+        });
         return json(res, 200, { items, count: items.length });
       }
       if (req.method === 'POST' && url.pathname === '/work-items') {
@@ -66,12 +72,48 @@ export function createRouter({ store, version, adapters = null, adapter = null, 
       if (req.method === 'GET' && url.pathname === '/ledger') {
         return json(res, 200, { entries: store.ledger(url.searchParams.get('work_item_id') || undefined) });
       }
+      if (url.pathname === '/debt' && req.method === 'GET') {
+        const space = url.searchParams.get('space') || undefined;
+        const entries = store.ledger();
+        const items = new Map(store.list().map(entry => [entry.id, entry]));
+        const scoped = entries.filter(entry => (entry.action === 'debt-accrued' || entry.action === 'debt-repaid') && (!space || (items.get(entry.work_item_id)?.space || 'work') === space));
+        const accrued = scoped.filter(entry => entry.action === 'debt-accrued').length;
+        const repaid = scoped.filter(entry => entry.action === 'debt-repaid').length;
+        return json(res, 200, { accrued, repaid, outstanding: Math.max(0, accrued - repaid), cleared: accrued <= repaid, entries: scoped.slice(-50) });
+      }
+      if (url.pathname === '/debt' && req.method === 'POST') {
+        const body = await readBody(req);
+        if (!['accrue', 'repay'].includes(body.action)) return json(res, 400, { error: 'action must be accrue|repay' });
+        if (!body.work_item_id) return json(res, 400, { error: 'work_item_id required' });
+        const debtItem = store.get(body.work_item_id);
+        if (!debtItem) return json(res, 404, { error: 'work item not found' });
+        const entry = store.appendLedger({
+          work_item_id: body.work_item_id,
+          actor: body.action === 'accrue' ? 'executor' : 'user',
+          action: body.action === 'accrue' ? 'debt-accrued' : 'debt-repaid',
+          basis: debtItem.space || 'work',
+          result: String(body.summary || '').slice(0, 300),
+          version,
+        });
+        return json(res, 201, { entry });
+      }
       if (parts[0] === 'work-items' && parts[1]) {
         const id = parts[1];
         const item = store.get(id);
         if (!item) return json(res, 404, { error: 'work item not found', id });
         if (req.method === 'GET' && parts.length === 2) {
           return json(res, 200, { item, ledger: store.ledger(id) });
+        }
+        if (req.method === 'POST' && parts[2] === 'request-approval') {
+          const body = await readBody(req);
+          const problems = validateDecision(body.decision);
+          if (problems.length) return json(res, 400, { error: 'invalid decision card', problems });
+          transition(item, 'requestApproval', { role: 'workbench' });
+          item.decision = body.decision;
+          item.updated_at = new Date().toISOString();
+          store.update(item);
+          store.appendLedger({ work_item_id: id, actor: 'workbench', action: 'challenged', result: body.decision.recommendation.slice(0, 200), version });
+          return json(res, 200, { item });
         }
         if (req.method === 'POST' && parts[2] === 'run') {
           const body = await readBody(req);
