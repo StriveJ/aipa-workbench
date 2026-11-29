@@ -36,7 +36,7 @@ async function readBody(req) {
   try { return JSON.parse(raw); } catch { throw Object.assign(new Error('invalid json'), { status: 400 }); }
 }
 
-export function createRouter({ store, version, adapters = null, adapter = null, inflight = new Set(), artifactsDir = 'data/artifacts', webDir = 'web' }) {
+export function createRouter({ store, version, adapters = null, adapter = null, inflight = new Set(), notifier = null, artifactsDir = 'data/artifacts', webDir = 'web' }) {
   const runners = adapters || (adapter ? { dsh: adapter } : {});
   const staticHandler = serveStatic({ webDir });
   const promptFor = item => {
@@ -71,6 +71,11 @@ export function createRouter({ store, version, adapters = null, adapter = null, 
       }
       if (req.method === 'GET' && url.pathname === '/ledger') {
         return json(res, 200, { entries: store.ledger(url.searchParams.get('work_item_id') || undefined) });
+      }
+      if (url.pathname === '/notify/test' && req.method === 'POST') {
+        if (!notifier) return json(res, 501, { error: 'no notifier configured' });
+        const result = await notifier.test();
+        return json(res, result.ok ? 200 : 502, result);
       }
       if (url.pathname === '/debt' && req.method === 'GET') {
         const space = url.searchParams.get('space') || undefined;
@@ -113,6 +118,10 @@ export function createRouter({ store, version, adapters = null, adapter = null, 
           item.updated_at = new Date().toISOString();
           store.update(item);
           store.appendLedger({ work_item_id: id, actor: 'workbench', action: 'challenged', result: body.decision.recommendation.slice(0, 200), version });
+          if (notifier) {
+            const baseUrl = process.env.WB_PUBLIC_URL || 'http://127.0.0.1:4318';
+            void notifier.decision(item, { baseUrl }).catch(() => {});
+          }
           return json(res, 200, { item });
         }
         if (req.method === 'POST' && parts[2] === 'run') {
