@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIPA 指挥中心</title>
+<style>
+  :root{
+    --bg:#0a100d; --bg2:#0e1612; --panel:#121b16; --panel2:#16211b;
+    --line:rgba(140,190,160,.14); --ink:#e8f2ea; --muted:#8aa79a;
+    --green:#3ddc97; --green2:#8ff0c4; --amber:#f0b35b; --red:#ff7a7a; --blue:#7ab8ff;
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:radial-gradient(1200px 700px at 15% -10%, #12251b 0%, var(--bg) 55%) fixed;
+    color:var(--ink);font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    height:100vh;overflow:hidden;
+  }
+  .app{display:grid;grid-template-columns:212px minmax(0,1fr);height:100vh}
+  /* rail */
+  .rail{border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:6px;background:linear-gradient(180deg,rgba(18,27,22,.6),transparent)}
+  .brand{display:flex;align-items:center;gap:10px;padding:6px 8px 18px}
+  .logo{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,var(--green),#1e6b4c);display:grid;place-items:center;color:#04231a;font-weight:900;font-size:15px;box-shadow:0 0 24px rgba(61,220,151,.35)}
+  .brand b{font-size:15px;letter-spacing:.4px}
+  .brand small{display:block;color:var(--muted);font-size:10px;margin-top:1px}
+  .nav{display:flex;flex-direction:column;gap:4px}
+  .nav button{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;color:#b9cfc2;font-size:13px;transition:.15s}
+  .nav button svg{width:16px;height:16px;opacity:.85}
+  .nav button:hover{background:rgba(61,220,151,.07);color:#e9fff3}
+  .nav button.active{background:rgba(61,220,151,.13);color:var(--green2);box-shadow:inset 0 0 0 1px rgba(61,220,151,.18)}
+  .rail .spacer{flex:1}
+  .rail .foot{color:var(--muted);font-size:10px;padding:10px 10px 2px;display:flex;justify-content:space-between;align-items:center}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+
+  /* main */
+  main{overflow:auto;padding:22px 26px 30px;min-width:0}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}
+  .topbar h1{font-size:21px;margin:0;letter-spacing:.3px}
+  .topbar .sub{color:var(--muted);font-size:11px;margin-top:3px}
+  .search{flex:1;max-width:460px;display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 12px;color:var(--muted);font-size:12px;cursor:pointer}
+  .search:hover{border-color:rgba(61,220,151,.35)}
+  .search kbd{margin-left:auto;font-size:10px;border:1px solid var(--line);border-radius:6px;padding:2px 6px;color:#9db8aa}
+  .actions{display:flex;gap:8px}
+  .btn{cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:11px;padding:9px 13px;font-size:12px}
+  .btn.primary{background:linear-gradient(135deg,var(--green),#2aa877);border:0;color:#04231a;font-weight:700;box-shadow:0 6px 24px rgba(61,220,151,.22)}
+  .btn:hover{transform:translateY(-1px)}
+
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+  .card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:var(--radius);padding:16px;position:relative;overflow:hidden;min-height:120px}
+  .card:hover{border-color:rgba(61,220,151,.3)}
+  .card h3{margin:0;font-size:12px;color:#b7cbbf;font-weight:600;letter-spacing:.4px;display:flex;align-items:center;gap:8px}
+  .card h3 span.more{margin-left:auto;color:var(--muted);font-size:10px;cursor:pointer}
+  .kpi{font-size:30px;font-weight:800;letter-spacing:-.5px;margin-top:6px}
+  .kpi small{font-size:11px;color:var(--muted);font-weight:500;margin-left:6px}
+  .delta{font-size:10px;color:var(--green);background:rgba(61,220,151,.12);padding:2px 7px;border-radius:999px;margin-left:6px}
+  .muted{color:var(--muted);font-size:11px;line-height:1.55}
+
+  /* hero */
+  .hero{grid-column:span 6;min-height:236px;background:radial-gradient(600px 240px at 0% 0%,rgba(61,220,151,.14),transparent 60%),linear-gradient(180deg,var(--panel2),var(--bg2))}
+  .hero .row{display:flex;align-items:center;gap:10px;margin-top:12px;padding:9px 10px;border-radius:12px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.03)}
+  .ring{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:9px;font-weight:700;color:var(--green2);flex:none;background:conic-gradient(var(--green) calc(var(--p)*1%),rgba(255,255,255,.06) 0)}
+  .ring i{width:29px;height:29px;border-radius:50%;background:#0d1712;display:grid;place-items:center;font-style:normal}
+  .hero .t{flex:1;min-width:0}
+  .hero .t b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hero .t span{font-size:10px;color:var(--muted)}
+  .tag{font-size:9px;padding:2px 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+  .tag.run{color:var(--green2);border-color:rgba(61,220,151,.35);background:rgba(61,220,151,.08)}
+  .tag.warn{color:var(--amber);border-color:rgba(240,179,91,.35);background:rgba(240,179,91,.08)}
+
+  /* approval */
+  .approval{grid-column:span 3;min-height:236px;background:radial-gradient(400px 180px at 100% 0%,rgba(240,179,91,.16),transparent 60%),linear-gradient(180deg,#1b1710,#12100c);border-color:rgba(240,179,91,.28)}
+  .approval .item{margin-top:10px;padding:10px;border-radius:12px;background:rgba(240,179,91,.06);border:1px solid rgba(240,179,91,.16)}
+  .approval .item b{font-size:12px;display:block}
+  .approval .item span{font-size:10px;color:#d8b98d}
+  .mini{display:flex;gap:6px;margin-top:8px}
+  .mini button{flex:1;font-size:10px;padding:6px;border-radius:8px;border:1px solid rgba(240,179,91,.3);background:rgba(240,179,91,.1);color:#f3c987;cursor:pointer}
+
+  /* executors */
+  .exec{grid-column:span 3;min-height:236px}
+  .node{display:flex;align-items:center;gap:10px;margin-top:12px}
+  .node .avatar{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:10px;font-weight:800;background:#1d2c24;color:var(--green2);flex:none}
+  .node .info{flex:1;min-width:0}
+  .node .info b{font-size:11.5px;display:block}
+  .node .info span{font-size:10px;color:var(--muted)}
+  .load{height:4px;border-radius:4px;background:rgba(255,255,255,.07);margin-top:6px;overflow:hidden}
+  .load i{display:block;height:100%;background:linear-gradient(90deg,var(--green),#9df3c9)}
+
+  /* heatmap */
+  .heat{grid-column:span 4}
+  .heat .gridmap{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,10px);gap:3px;margin-top:12px}
+  .heat .gridmap i{width:10px;height:10px;border-radius:3px;background:rgba(61,220,151,.08)}
+  .heat .gridmap i[data-l="1"]{background:rgba(61,220,151,.25)}
+  .heat .gridmap i[data-l="2"]{background:rgba(61,220,151,.45)}
+  .heat .gridmap i[data-l="3"]{background:rgba(61,220,151,.7)}
+  .heat .gridmap i[data-l="4"]{background:var(--green);box-shadow:0 0 8px rgba(61,220,151,.5)}
+
+  /* projects */
+  .projects{grid-column:span 4}
+  .proj{display:flex;align-items:center;gap:10px;margin-top:11px}
+  .proj .bar{flex:1}
+  .proj .bar b{font-size:11.5px;display:flex;justify-content:space-between}
+  .proj .bar b span{color:var(--muted);font-weight:500}
+  .proj .track{height:5px;border-radius:5px;background:rgba(255,255,255,.07);margin-top:6px;overflow:hidden}
+  .proj .track i{display:block;height:100%;background:linear-gradient(90deg,#2aa877,var(--green2))}
+  .spark{width:64px;height:26px;flex:none;opacity:.9}
+
+  /* feed */
+  .feed{grid-column:span 4}
+  .feed .ev{display:flex;gap:10px;margin-top:11px;font-size:11px;color:#c6d8cd}
+  .feed .ev .t{color:var(--muted);font-size:10px;width:38px;flex:none}
+  .feed .ev .g{width:6px;height:6px;border-radius:50%;margin-top:4px;flex:none;background:var(--green)}
+
+  /* footer strip */
+  .strip{grid-column:span 12;display:flex;gap:10px;flex-wrap:wrap;margin-top:2px}
+  .chip{font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 10px;background:rgba(255,255,255,.02)}
+
+  /* plan / deliverables / memory */
+  .plan{grid-column:span 4}
+  .plan .item{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:11.5px;color:#c6d8cd}
+  .plan .item .t{width:42px;color:var(--green2);font-size:10px;flex:none}
+  .plan .item .tag{margin-left:auto}
+  .deliver{grid-column:span 4}
+  .file{display:flex;align-items:center;gap:9px;margin-top:10px;font-size:11px;color:#c6d8cd}
+  .file .ext{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-size:8px;font-weight:800;background:rgba(61,220,151,.12);color:var(--green2);flex:none}
+  .file small{color:var(--muted);margin-left:auto;font-size:10px}
+  .memory{grid-column:span 4}
+  .memrow{display:flex;justify-content:space-between;font-size:11px;color:#c6d8cd;margin-top:10px}
+  .memrow span{color:var(--muted)}
+
+  /* views */
+  .view{display:none}
+  .view.active{display:block}
+  .table{width:100%;border-collapse:collapse;margin-top:14px;font-size:12px}
+  .table th{text-align:left;color:var(--muted);font-weight:500;font-size:10px;letter-spacing:.4px;padding:8px 10px;border-bottom:1px solid var(--line)}
+  .table td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.04)}
+  .table tr:hover td{background:rgba(61,220,151,.04)}
+  .state{font-size:10px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+  .state.running{color:var(--green2);border-color:rgba(61,220,151,.4);background:rgba(61,220,151,.08)}
+  .state.wait{color:var(--amber);border-color:rgba(240,179,91,.4);background:rgba(240,179,91,.08)}
+  .state.done{color:#9ad9bd}
+
+  /* palette */
+  .overlay{position:fixed;inset:0;background:rgba(2,6,4,.6);backdrop-filter:blur(6px);display:none;place-items:start center;padding-top:14vh;z-index:50}
+  .overlay.show{display:grid}
+  .palette{width:min(620px,92vw);background:#101914;border:1px solid rgba(61,220,151,.28);border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden}
+  .palette input{width:100%;background:transparent;border:0;border-bottom:1px solid var(--line);color:var(--ink);padding:16px 18px;font-size:14px;outline:none}
+  .palette .items{padding:8px}
+  .palette .it{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;font-size:12px;color:#c6d8cd;cursor:pointer}
+  .palette .it:hover{background:rgba(61,220,151,.1);color:#eafff4}
+  .palette .it small{margin-left:auto;color:var(--muted);font-size:10px}
+
+  /* drawer */
+  .drawer{position:fixed;top:0;right:0;bottom:0;width:min(480px,94vw);background:#0e1712;border-left:1px solid rgba(61,220,151,.25);transform:translateX(102%);transition:.25s;z-index:60;padding:20px;overflow:auto}
+  .drawer.show{transform:none}
+  .drawer h2{font-size:17px;margin:6px 0 4px}
+  .drawer .meta{color:var(--muted);font-size:11px}
+  .drawer .sec{margin-top:18px}
+  .drawer .sec h4{font-size:11px;color:#a9c1b3;margin:0 0 8px;letter-spacing:.4px}
+  .drawer .step{display:flex;gap:10px;font-size:11px;color:#c6d8cd;padding:6px 0;border-bottom:1px dashed rgba(255,255,255,.05)}
+  .drawer .step .t{color:var(--muted);width:38px;flex:none}
+  .close{position:absolute;top:16px;right:16px;cursor:pointer;color:var(--muted);background:transparent;border:0;font-size:18px}
+
+  @media (max-width: 1080px){
+    .app{grid-template-columns:64px minmax(0,1fr)}
+    .brand b,.brand small,.nav button span,.rail .foot{display:none}
+    .hero{grid-column:span 12}.approval{grid-column:span 6}.exec{grid-column:span 6}
+    .heat,.projects,.feed{grid-column:span 12}
+  }
+  @media (max-width: 720px){
+    .app{grid-template-columns:1fr}
+    .rail{position:fixed;left:0;right:0;bottom:0;top:auto;height:58px;flex-direction:row;align-items:center;justify-content:center;gap:4px;padding:6px 8px;background:rgba(10,16,13,.96);border-right:0;border-top:1px solid var(--line);backdrop-filter:blur(12px);z-index:40}
+    .rail .brand,.rail .spacer,.rail .foot{display:none}
+    .nav{flex-direction:row;gap:2px}
+    .nav button{padding:8px 10px}
+    main{padding:14px 12px 78px;overflow-x:hidden}
+    .grid{gap:10px}
+    .hero,.approval,.exec,.heat,.projects,.feed,.plan,.deliver,.memory{grid-column:span 12 !important}
+    .topbar{flex-wrap:wrap;gap:10px}
+    .topbar h1{font-size:19px}
+    .search{order:4;flex:0 0 100%;max-width:none;width:100%;min-width:0}
+    .exec .tag{display:none}
+    .actions{margin-left:auto;gap:6px}
+    .actions .btn{padding:8px 9px;font-size:11px}
+    .card{padding:14px;overflow:hidden}
+    .row .tag{display:none}
+    .actions .btn.primary{padding:9px 11px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail">
+    <div class="brand">
+      <div class="logo">A</div>
+      <div><b>AIPA</b><small>指挥中心 v1.1</small></div>
+    </div>
+    <nav class="nav">
+      <button class="active" data-view="overview">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+        <span>总览</span>
+      </button>
+      <button data-view="tasks">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        <span>任务</span>
+      </button>
+      <button data-view="projects">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <span>项目</span>
+      </button>
+      <button data-view="executors">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg>
+        <span>执行器</span>
+      </button>
+      <button data-view="ledger">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 3h11l3 3v15H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+        <span>台账</span>
+      </button>
+    </nav>
+    <div class="spacer"></div>
+    <div class="foot"><span>本地 · 7×24</span><span class="dot"></span></div>
+  </aside>
+
+  <main>
+    <!-- OVERVIEW -->
+    <section class="view active" id="view-overview">
+      <div class="topbar">
+        <div>
+          <h1>晚上好，Jun</h1>
+          <div class="sub">3 个任务在跑 · 2 个等你拍板 · 今天已完成 7 件</div>
+        </div>
+        <div class="search" onclick="openPalette()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          搜索任务、项目、产物…
+          <kbd>Ctrl K</kbd>
+        </div>
+        <div class="actions">
+          <button class="btn" onclick="toggleTheme()">◐</button>
+          <button class="btn primary" onclick="openPalette('new')">＋ 派单</button>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card hero">
+          <h3>今日焦点 <span class="more">实时 →</span></h3>
+          <div class="row" onclick="openDrawer('导入器按轮过滤')">
+            <div class="ring" style="--p:72"><i>72%</i></div>
+            <div class="t"><b>给导入器加按轮过滤</b><span>DSH · L1 · 验证中 · 12 分钟</span></div>
+            <span class="tag run">running</span>
+          </div>
+          <div class="row" onclick="openDrawer('项目筛选')">
+            <div class="ring" style="--p:100"><i>✓</i></div>
+            <div class="t"><b>工作台项目筛选</b><span>DSH · L1 · 等你收尾 · 8 分钟</span></div>
+            <span class="tag warn">awaiting-close</span>
+          </div>
+          <div class="row" onclick="openDrawer('WorkBuddy 适配器')">
+            <div class="ring" style="--p:18"><i>18%</i></div>
+            <div class="t"><b>WorkBuddy 适配器</b><span>WorkBuddy · L1 · 等待登录 · 3 天</span></div>
+            <span class="tag">blocked</span>
+          </div>
+        </div>
+
+        <div class="card approval">
+          <h3>待你拍板 <span class="more">2 件</span></h3>
+          <div class="item">
+            <b>推送到共享分支？</b>
+            <span>任务：工作台项目筛选 · 可回滚</span>
+            <div class="mini"><button>允许</button><button>先看 diff</button></div>
+          </div>
+          <div class="item">
+            <b>清理 4.2GB 构建缓存？</b>
+            <span>机器：DESKTOP-3FBEMTL · 不可回滚</span>
+            <div class="mini"><button>允许</button><button>跳过</button></div>
+          </div>
+        </div>
+
+        <div class="card exec">
+          <h3>执行器 <span class="more">3 在线</span></h3>
+          <div class="node">
+            <div class="avatar">DS</div>
+            <div class="info"><b>DESKTOP-3FBEMTL</b><span>DSH · 2 会话 · 负载 42%</span><div class="load"><i style="width:42%"></i></div></div>
+            <span class="tag run">在线</span>
+          </div>
+          <div class="node">
+            <div class="avatar">WB</div>
+            <div class="info"><b>WorkBuddy 桌面</b><span>需要登录 · 0 会话</span><div class="load"><i style="width:6%"></i></div></div>
+            <span class="tag warn">待登录</span>
+          </div>
+          <div class="node">
+            <div class="avatar">TR</div>
+            <div class="info"><b>ThinkPad</b><span>DSH · 1 会话 · 负载 12%</span><div class="load"><i style="width:12%"></i></div></div>
+            <span class="tag run">在线</span>
+          </div>
+        </div>
+
+        <div class="card heat">
+          <h3>活动热力 <span class="more">过去 12 周</span></h3>
+          <div class="gridmap" id="heatmap"></div>
+          <div class="muted" style="margin-top:10px">连续 9 天有交付 · 本周 23 个任务</div>
+        </div>
+
+        <div class="card projects">
+          <h3>项目进度 <span class="more">全部 →</span></h3>
+          <div class="proj">
+            <div class="bar"><b>aipa-workbench <span>7/9</span></b><div class="track"><i style="width:78%"></i></div></div>
+            <svg class="spark" viewBox="0 0 64 26"><polyline points="0,22 10,18 20,20 30,12 40,14 50,7 64,4" fill="none" stroke="#3ddc97" stroke-width="2"/></svg>
+          </div>
+          <div class="proj">
+            <div class="bar"><b>URD450 <span>3/6</span></b><div class="track"><i style="width:50%"></i></div></div>
+            <svg class="spark" viewBox="0 0 64 26"><polyline points="0,20 10,21 20,16 30,17 40,12 50,13 64,9" fill="none" stroke="#8ff0c4" stroke-width="2"/></svg>
+          </div>
+          <div class="proj">
+            <div class="bar"><b>R210A-1 <span>2/4</span></b><div class="track"><i style="width:42%"></i></div></div>
+            <svg class="spark" viewBox="0 0 64 26"><polyline points="0,18 10,14 20,15 30,10 40,11 50,6 64,8" fill="none" stroke="#f0b35b" stroke-width="2"/></svg>
+          </div>
+        </div>
+
+        <div class="card feed">
+          <h3>最近完成 <span class="more">台账 →</span></h3>
+          <div class="ev"><span class="t">21:42</span><span class="g"></span><span>工作台项目筛选 · 验收通过 · 3 个测试</span></div>
+          <div class="ev"><span class="t">20:15</span><span class="g"></span><span>测试覆盖缺口 · 只读分析 · 0 产物</span></div>
+          <div class="ev"><span class="t">19:03</span><span class="g"></span><span>URD450 · 4G 模块 · 只读采集完成</span></div>
+          <div class="ev"><span class="t">16:20</span><span class="g"></span><span>T507 镜像 · 变更清单已生成</span></div>
+        </div>
+
+        <div class="card plan">
+          <h3>今晚计划 <span class="more">日历 →</span></h3>
+          <div class="item"><span class="t">21:30</span><span>确认收尾 工作台 v1.0</span><span class="tag warn">待你</span></div>
+          <div class="item"><span class="t">22:00</span><span>工作记录复核（自动）</span><span class="tag run">自动</span></div>
+          <div class="item"><span class="t">02:30</span><span>记忆蒸馏（自动）</span><span class="tag run">自动</span></div>
+          <div class="item"><span class="t">08:05</span><span>健康摘要（自动）</span><span class="tag run">自动</span></div>
+        </div>
+
+        <div class="card deliver">
+          <h3>本次交付 <span class="more">下载全部</span></h3>
+          <div class="file"><span class="ext">DIFF</span><span>patch.diff</span><small>48 KB</small></div>
+          <div class="file"><span class="ext">TEST</span><span>filter.test.mjs</span><small>3 tests</small></div>
+          <div class="file"><span class="ext">LOG</span><span>check-1.log</span><small>已哈希</small></div>
+          <div class="file"><span class="ext">PNG</span><span>detail-task.png</span><small>58 KB</small></div>
+        </div>
+
+        <div class="card memory">
+          <h3>记忆与知识 <span class="more">打开 →</span></h3>
+          <div class="memrow"><span>活跃记忆</span><b>425</b></div>
+          <div class="memrow"><span>本周新增</span><b style="color:var(--green2)">+12</b></div>
+          <div class="memrow"><span>孤立记忆</span><b style="color:var(--amber)">18</b></div>
+          <div class="memrow"><span>下次蒸馏</span><b>02:30</b></div>
+          <div class="muted" style="margin-top:10px">上次蒸馏：3 条候选，2 条已确认</div>
+        </div>
+
+        <div class="strip">
+          <span class="chip">今日 7 完成</span><span class="chip">平均 11 分钟/任务</span><span class="chip">自动执行 82%</span><span class="chip">0 次越权</span><span class="chip">DSH 成功率 96%</span><span class="chip">下次蒸馏 02:30</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TASKS -->
+    <section class="view" id="view-tasks">
+      <div class="topbar"><div><h1>任务</h1><div class="sub">全部任务 · 按更新时间排序</div></div><button class="btn primary" onclick="openPalette('new')">＋ 派单</button></div>
+      <table class="table">
+        <thead><tr><th>任务</th><th>项目</th><th>执行器</th><th>状态</th><th>检查</th><th>更新</th></tr></thead>
+        <tbody>
+          <tr onclick="openDrawer('导入器按轮过滤')"><td>给导入器加按轮过滤</td><td>AIPA</td><td>DSH</td><td><span class="state running">running</span></td><td>2/4</td><td>12 分钟前</td></tr>
+          <tr onclick="openDrawer('项目筛选')"><td>工作台项目筛选</td><td>aipa-workbench</td><td>DSH</td><td><span class="state wait">awaiting-close</span></td><td>3/3</td><td>18 分钟前</td></tr>
+          <tr onclick="openDrawer('WorkBuddy 适配器')"><td>WorkBuddy 适配器</td><td>aipa-workbench</td><td>WorkBuddy</td><td><span class="state">blocked</span></td><td>—</td><td>3 天前</td></tr>
+          <tr onclick="openDrawer('验收结果')"><td>任务详情显示验收结果</td><td>aipa-workbench</td><td>DSH</td><td><span class="state done">done</span></td><td>2/2</td><td>昨天</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- PROJECTS -->
+    <section class="view" id="view-projects">
+      <div class="topbar"><div><h1>项目</h1><div class="sub">按最近活动排序</div></div></div>
+      <div class="grid">
+        <div class="card" style="grid-column:span 4"><h3>aipa-workbench</h3><div class="kpi">78%<small>7/9 任务</small></div><div class="muted">控制面 · v1.0 · 17 tests · 最近提交 5 分钟前</div></div>
+        <div class="card" style="grid-column:span 4"><h3>URD450</h3><div class="kpi">50%<small>3/6 任务</small></div><div class="muted">设备问题排查 · 3 条并行 · 只读优先</div></div>
+        <div class="card" style="grid-column:span 4"><h3>R210A-1</h3><div class="kpi">42%<small>2/4 任务</small></div><div class="muted">协议适配 · 等客户反馈</div></div>
+      </div>
+    </section>
+
+    <!-- EXECUTORS -->
+    <section class="view" id="view-executors">
+      <div class="topbar"><div><h1>执行器</h1><div class="sub">在线状态、能力、负载</div></div></div>
+      <div class="grid">
+        <div class="card" style="grid-column:span 4"><h3>DESKTOP-3FBEMTL</h3><div class="kpi">42%<small>负载</small></div><div class="muted">DSH · 能力：code / device / doc · 2 会话 · 在线 14 天</div></div>
+        <div class="card" style="grid-column:span 4"><h3>ThinkPad</h3><div class="kpi">12%<small>负载</small></div><div class="muted">DSH · 能力：code / doc · 1 会话</div></div>
+        <div class="card" style="grid-column:span 4"><h3>WorkBuddy 桌面</h3><div class="kpi" style="color:var(--amber)">离线<small>待登录</small></div><div class="muted">能力：code / browser · 认证阻塞</div></div>
+      </div>
+    </section>
+
+    <!-- LEDGER -->
+    <section class="view" id="view-ledger">
+      <div class="topbar"><div><h1>台账</h1><div class="sub">只增不改 · 可追溯到协议与应用版本</div></div></div>
+      <table class="table">
+        <thead><tr><th>时间</th><th>任务</th><th>动作</th><th>执行者</th><th>结果</th><th>版本</th></tr></thead>
+        <tbody>
+          <tr><td>21:42</td><td>工作台项目筛选</td><td>verified</td><td>verifier</td><td>a1:0 a2:0 a3:0</td><td>v1.0</td></tr>
+          <tr><td>21:41</td><td>工作台项目筛选</td><td>executed</td><td>executor</td><td>已提交 3 个文件</td><td>v1.0</td></tr>
+          <tr><td>20:15</td><td>测试覆盖缺口</td><td>verified</td><td>verifier</td><td>只读 · 0 产物</td><td>v1.0</td></tr>
+          <tr><td>19:03</td><td>URD450 4G</td><td>blocked</td><td>executor</td><td>需要登录 WorkBuddy</td><td>v0.12</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</div>
+
+<!-- palette -->
+<div class="overlay" id="overlay" onclick="if(event.target===this)closePalette()">
+  <div class="palette">
+    <input id="cmd" placeholder="输入命令或搜索：新建任务 / 打开项目 / 查看台账…">
+    <div class="items" id="cmdItems">
+      <div class="it" onclick="closePalette()">＋ 新建任务 <small>派单给 DSH</small></div>
+      <div class="it" onclick="closePalette()">◎ 打开今日焦点 <small>进行中</small></div>
+      <div class="it" onclick="closePalette()">▤ 查看台账 <small>只增不改</small></div>
+      <div class="it" onclick="closePalette()">⚙ 权限与自动化 <small>L0–L3</small></div>
+    </div>
+  </div>
+</div>
+
+<!-- drawer -->
+<div class="drawer" id="drawer">
+  <button class="close" onclick="closeDrawer()">✕</button>
+  <div class="meta" id="dChp">AIPA · L1 · DSH</div>
+  <h2 id="dTitle">任务详情</h2>
+  <div class="meta" id="dState">verifying · 已用 12 分钟</div>
+  <div class="sec"><h4>下一步</h4><div class="muted" id="dNext">等待独立验收：跑 4 项检查。</div></div>
+  <div class="sec"><h4>验收标准</h4><div id="dChecks"></div></div>
+  <div class="sec"><h4>步骤流</h4>
+    <div class="step"><span class="t">11:31</span><span>读取脚本与测试</span></div>
+    <div class="step"><span class="t">11:33</span><span>修改参数解析与过滤逻辑</span></div>
+    <div class="step"><span class="t">11:36</span><span>运行定向测试 4 例</span></div>
+    <div class="step"><span class="t">11:38</span><span>验收 3/4 通过，越界用例待修</span></div>
+  </div>
+  <div class="sec"><h4>产物 · 证据</h4><div class="muted">patch.diff · status.txt · check-1.log（均已 sha256）</div></div>
+  <div class="sec"><button class="btn primary" style="width:100%" onclick="closeDrawer()">确认收尾</button></div>
+</div>
+
+<script>
+  // nav
+  document.querySelectorAll('.nav button').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+      document.getElementById('view-'+btn.dataset.view).classList.add('active');
+    });
+  });
+
+  // heatmap 12 weeks x 7
+  const heat=document.getElementById('heatmap');
+  for(let i=0;i<84;i++){
+    const cell=document.createElement('i');
+    const l=Math.random()<.35?0:Math.min(4,Math.floor(Math.random()*5));
+    cell.dataset.l=l; heat.appendChild(cell);
+  }
+
+  // palette
+  const overlay=document.getElementById('overlay'), cmd=document.getElementById('cmd');
+  function openPalette(mode){
+    overlay.classList.add('show');
+    cmd.value = mode==='new' ? '新建任务：' : '';
+    setTimeout(()=>cmd.focus(),30);
+  }
+  function closePalette(){overlay.classList.remove('show')}
+  cmd.addEventListener('keydown',e=>{if(e.key==='Escape')closePalette()});
+  document.addEventListener('keydown',e=>{
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openPalette()}
+  });
+
+  // drawer
+  const drawer=document.getElementById('drawer');
+  const data={
+    '导入器按轮过滤':{chp:'AIPA · L1 · DSH',state:'verifying · 已用 12 分钟',next:'等待独立验收：跑 4 项检查。',checks:['--from-turn/--to-turn 生效','测试覆盖区间/单轮/越界','全量测试 0 失败','默认行为不变'],done:[true,true,false,false]},
+    '项目筛选':{chp:'aipa-workbench · L1 · DSH',state:'awaiting-close · 已用 8 分钟',next:'验收通过，等你确认收尾。',checks:['filter.test.mjs 通过','现有测试通过','项目下拉可用'],done:[true,true,true]},
+    'WorkBuddy 适配器':{chp:'aipa-workbench · L1 · WorkBuddy',state:'blocked · 3 天',next:'WorkBuddy CLI 需要一次性登录。',checks:['CLI 可调用','认证通过','真实任务'],done:[true,false,false]},
+    '验收结果':{chp:'aipa-workbench · L1 · DSH',state:'done · 昨天',next:'已完成并确认收尾。',checks:['checks 持久化','详情页渲染','测试通过'],done:[true,true,true]}
+  };
+  function openDrawer(name){
+    const d=data[name]||data['导入器按轮过滤'];
+    document.getElementById('dTitle').textContent=name;
+    document.getElementById('dChp').textContent=d.chp;
+    document.getElementById('dState').textContent=d.state;
+    document.getElementById('dNext').textContent=d.next;
+    const box=document.getElementById('dChecks'); box.innerHTML='';
+    d.checks.forEach((c,i)=>{
+      const row=document.createElement('div'); row.className='step';
+      row.innerHTML='<span class="t">'+(d.done[i]?'✔':'○')+'</span><span>'+c+'</span>';
+      box.appendChild(row);
+    });
+    drawer.classList.add('show');
+  }
+  function closeDrawer(){drawer.classList.remove('show')}
+
+  // theme toggle (simple)
+  let dark=true;
+  function toggleTheme(){
+    dark=!dark;
+    document.documentElement.style.setProperty('--bg',dark?'#0a100d':'#f2efe6');
+    document.documentElement.style.setProperty('--ink',dark?'#e8f2ea':'#17231c');
+  }
+
+  // deep links for screenshots / sharing
+  if(location.hash==='#drawer') setTimeout(()=>openDrawer('导入器按轮过滤'),120);
+  if(location.hash==='#palette') setTimeout(()=>openPalette(),120);
+</script>
+</body>
+</html>
