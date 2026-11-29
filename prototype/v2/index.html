@@ -111,6 +111,26 @@
   .feed .ev .t{color:var(--muted);font-size:10px;width:38px;flex:none}
   .feed .ev .g{width:6px;height:6px;border-radius:50%;margin-top:4px;flex:none;background:var(--green)}
 
+  /* decision view */
+  .dcard{grid-column:span 6;background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .dcard h3{margin:0;font-size:13px;display:flex;align-items:center;gap:8px}
+  .dcard .badge{font-size:9px;padding:2px 7px;border-radius:999px;border:1px solid rgba(240,179,91,.4);color:var(--amber);background:rgba(240,179,91,.08)}
+  .rec{font-size:15px;font-weight:700;margin:12px 0 4px;line-height:1.45}
+  .conf{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:10px;color:var(--muted)}
+  .conf .bar{flex:1;height:5px;border-radius:5px;background:rgba(255,255,255,.07);overflow:hidden}
+  .conf .bar i{display:block;height:100%;background:linear-gradient(90deg,#2aa877,var(--green))}
+  .counter{margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(255,122,122,.07);border:1px solid rgba(255,122,122,.22);font-size:11px;line-height:1.6;color:#f2c9c9}
+  .counter b{color:#ff9d9d;display:block;margin-bottom:4px;font-size:10px;letter-spacing:.4px}
+  .ruled{margin-top:10px;font-size:10.5px;color:var(--muted);line-height:1.7}
+  .ruled b{color:#a9c1b3}
+  .btnrow{display:flex;gap:8px;margin-top:12px}
+  .btnrow button{flex:1;font-size:11px;padding:8px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:#d7e7dc;cursor:pointer}
+  .btnrow button.acc{background:linear-gradient(135deg,var(--green),#2aa877);color:#04231a;border:0;font-weight:700}
+  .debt{grid-column:span 12;display:flex;align-items:center;gap:14px;background:linear-gradient(90deg,rgba(240,179,91,.09),transparent);border:1px solid rgba(240,179,91,.25);border-radius:var(--radius);padding:16px}
+  .debt .big{font-size:26px;font-weight:800;color:var(--amber)}
+  .debt .txt{flex:1;font-size:12px;color:#d8c6ad;line-height:1.6}
+  .debt button{background:rgba(240,179,91,.14);border:1px solid rgba(240,179,91,.35);color:#f3c987;border-radius:10px;padding:9px 13px;font-size:11px;cursor:pointer}
+
   /* footer strip */
   .strip{grid-column:span 12;display:flex;gap:10px;flex-wrap:wrap;margin-top:2px}
   .chip{font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 10px;background:rgba(255,255,255,.02)}
@@ -199,6 +219,10 @@
       <button class="active" data-view="overview">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
         <span>总览</span>
+      </button>
+      <button data-view="decisions">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v18M5 8l7-5 7 5v8l-7 5-7-5z"/></svg>
+        <span>决策</span>
       </button>
       <button data-view="tasks">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
@@ -354,6 +378,53 @@
       </div>
     </section>
 
+    <!-- DECISIONS -->
+    <section class="view" id="view-decisions">
+      <div class="topbar">
+        <div><h1>决策收件箱</h1><div class="sub">激进模式 · 每个决定都带反方与代价 · 今天 3 个</div></div>
+        <div class="actions"><button class="btn">挑战等级：激进</button></div>
+      </div>
+      <div class="grid">
+        <div class="dcard">
+          <h3>是否给导入器加按轮过滤 <span class="badge">L1 · 可回滚</span></h3>
+          <div class="rec">推荐：先加 --from-turn/--to-turn 参数，不动默认行为。</div>
+          <div class="conf"><span>把握 82%</span><div class="bar"><i style="width:82%"></i></div><span>错了的代价：半天</span></div>
+          <div class="counter"><b>反方观点</b>如果按轮过滤只服务调试，它可能永远不被使用；更值得做的是导入去重与断点续传。先做参数，可能是在给一个伪需求镀金。</div>
+          <div class="ruled"><b>已排除</b> · 全量重导（慢、重复） · 只做文档说明（不解决问题）<br><b>什么会改变结论</b>：如果一周内没有第二次"只导入某几轮"的需求，就撤回。</div>
+          <div class="btnrow"><button class="acc">接受推荐</button><button>看完整反方</button><button>自己改</button></div>
+        </div>
+        <div class="dcard">
+          <h3>WorkBuddy 通道是否继续投入 <span class="badge">L2 · 外部依赖</span></h3>
+          <div class="rec">推荐：暂停接入，保留适配器代码，等厂商登录能力开放。</div>
+          <div class="conf"><span>把握 74%</span><div class="bar"><i style="width:74%"></i></div><span>错了的代价：两周机会成本</span></div>
+          <div class="counter"><b>反方观点</b>WorkBuddy 的手机续接已经是现成能力，放弃它等于放弃"随时随地"这条主线；也许该继续投入找到登录路径，而不是退回只用 DSH。</div>
+          <div class="ruled"><b>已排除</b> · 逆向它的本地 RPC（升级即碎） · 自研中继（重复造轮子）<br><b>什么会改变结论</b>：拿到官方 API key 或登录入口。</div>
+          <div class="btnrow"><button class="acc">接受推荐</button><button>看完整反方</button><button>自己改</button></div>
+        </div>
+        <div class="debt">
+          <div class="big">7</div>
+          <div class="txt"><b>理解债 · 本周 7 个自动动作待解释</b><br>按轮过滤、项目筛选、验收结果、只读分析……每周固定 30 分钟还债，清零后才继续提速。</div>
+          <button>开始 30 分钟复盘</button>
+        </div>
+        <div class="dcard">
+          <h3>下周是否接一个新领域任务 <span class="badge">陌生区配额</span></h3>
+          <div class="rec">推荐：用一天做"Qt 番茄钟"的需求方案，不写代码。</div>
+          <div class="conf"><span>把握 61%</span><div class="bar"><i style="width:61%"></i></div><span>错了的代价：一天</span></div>
+          <div class="counter"><b>反方观点</b>你现在最缺的是把工作台跑顺，不是开新坑；新领域任务会稀释注意力，让 v2.0 延期。</div>
+          <div class="ruled"><b>已排除</b> · 直接写代码（跳过需求） · 换一个硬件项目（周期太长）<br><b>什么会改变结论</b>：如果本周已有 2 次以上被打断，就推迟。</div>
+          <div class="btnrow"><button class="acc">接受推荐</button><button>看完整反方</button><button>自己改</button></div>
+        </div>
+        <div class="dcard">
+          <h3>是否把"挑战等级"写进协议 <span class="badge">元决策</span></h3>
+          <div class="rec">推荐：写进 schema，默认 radical，不可静默关闭。</div>
+          <div class="conf"><span>把握 88%</span><div class="bar"><i style="width:88%"></i></div><span>错了的代价：可回滚</span></div>
+          <div class="counter"><b>反方观点</b>把"激进"写死，可能让系统在你状态差时仍然逼你；应该允许临时降级。</div>
+          <div class="ruled"><b>已排除</b> · 只写在文档里（会被磨掉） · 做成开关（会被关掉）<br><b>什么会改变结论</b>：连续两周你因挑战过载而停用。</div>
+          <div class="btnrow"><button class="acc">接受推荐</button><button>看完整反方</button><button>自己改</button></div>
+        </div>
+      </div>
+    </section>
+
     <!-- TASKS -->
     <section class="view" id="view-tasks">
       <div class="topbar"><div><h1>任务</h1><div class="sub">全部任务 · 按更新时间排序</div></div><button class="btn primary" onclick="openPalette('new')">＋ 派单</button></div>
@@ -502,6 +573,7 @@
   // deep links for screenshots / sharing
   if(location.hash==='#drawer') setTimeout(()=>openDrawer('导入器按轮过滤'),120);
   if(location.hash==='#palette') setTimeout(()=>openPalette(),120);
+  if(location.hash==='#decisions') setTimeout(()=>document.querySelector('[data-view="decisions"]').click(),60);
 </script>
 </body>
 </html>
