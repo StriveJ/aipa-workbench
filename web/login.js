@@ -51,7 +51,10 @@ async function login() {
     const next = new URLSearchParams(location.search).get('next') || '/';
     location.replace(next);
   } catch (error) {
-    $('err').textContent = error.message;
+    const message = error.name === 'NotAllowedError'
+      ? '当前浏览器不允许 Passkey（企业微信内置浏览器通常不支持）。请点右上角「…」→「在浏览器打开」，用 Safari 或 Chrome 再试。'
+      : error.message;
+    $('err').textContent = message;
     $('go').disabled = false;
   }
 }

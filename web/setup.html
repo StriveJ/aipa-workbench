@@ -12,6 +12,11 @@
   .login p{color:var(--muted);font-size:12px;line-height:1.7;margin:0 0 22px}
   .login button{width:100%;border:0;border-radius:14px;padding:15px;font-size:15px;font-weight:700;background:linear-gradient(135deg,var(--green),#2aa877);color:#04231a}
   .login .err{color:#ffb3b3;font-size:12px;margin-top:14px;min-height:16px}
+  .codebox{margin-top:26px;border-top:1px solid rgba(140,190,160,.14);padding-top:18px}
+  .codehint{color:var(--muted);font-size:11px;margin-bottom:8px}
+  .coderow{display:flex;gap:8px}
+  .coderow input{flex:1;background:rgba(255,255,255,.04);border:1px solid rgba(140,190,160,.2);border-radius:12px;color:var(--ink);padding:12px;font-size:16px;letter-spacing:6px;text-align:center}
+  .coderow button{border:1px solid rgba(140,190,160,.25);background:rgba(255,255,255,.04);color:#d7e7dc;border-radius:12px;padding:0 16px;font-size:13px}
 </style>
 </head>
 <body>
@@ -21,6 +26,13 @@
   <p>这个设备会成为你的登录钥匙。注册后，通知链接不再需要令牌，直接打开拍板页。</p>
   <button id="go">注册这台设备</button>
   <div class="err" id="err"></div>
+  <div class="codebox">
+    <div class="codehint">或输入 6 位验证码进入</div>
+    <div class="coderow">
+      <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="验证码">
+      <button id="code-go">进入</button>
+    </div>
+  </div>
 </main>
 <script type="module" src="/setup.js"></script>
 </body>

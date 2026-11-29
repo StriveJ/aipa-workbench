@@ -9,6 +9,10 @@ export function tokenFromEnv() {
   return process.env.WB_ACCESS_TOKEN || '';
 }
 
+export function setupCode() {
+  return process.env.WB_SETUP_CODE || '';
+}
+
 export function sessionValue(token) {
   return createHmac('sha256', token).update('aipa-workbench-session').digest('hex');
 }

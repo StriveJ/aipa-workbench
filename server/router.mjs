@@ -4,7 +4,7 @@ import { collectGitArtifacts } from './artifacts.mjs';
 import { runChecks } from './checks.mjs';
 import { serveStatic } from './static.mjs';
 import { validateDecision } from './decision.mjs';
-import { hasAccess, setSessionCookie, tokenFromEnv } from './auth.mjs';
+import { hasAccess, setSessionCookie, setupCode, tokenFromEnv } from './auth.mjs';
 import { loginOptions, registrationOptions, verifyLogin, verifyRegistration } from './passkey.mjs';
 
 export const LEDGER_ACTION = {
@@ -61,7 +61,14 @@ export function createRouter({ store, version, adapters = null, adapter = null, 
         res.writeHead(302, { location: next });
         return res.end();
       }
-      const publicPath = url.pathname === '/version' || url.pathname.startsWith('/passkey/login/');
+      if (url.pathname === '/auth/setup-code' && req.method === 'POST') {
+        const body = await readBody(req);
+        const expected = setupCode();
+        if (!expected || String(body.code || '').trim() !== expected) return json(res, 401, { error: 'invalid setup code' });
+        setSessionCookie(res, tokenFromEnv());
+        return json(res, 200, { ok: true });
+      }
+      const publicPath = url.pathname === '/version' || url.pathname.startsWith('/passkey/login/') || url.pathname === '/auth/setup-code';
       if (!publicPath && !hasAccess(req, url)) {
         if (req.method === 'GET' && !url.pathname.startsWith('/passkey/') && !url.pathname.startsWith('/work-items') && url.pathname !== '/debt' && url.pathname !== '/notify/test') {
           res.writeHead(302, { location: '/login?next=' + encodeURIComponent(url.pathname + url.search) });
