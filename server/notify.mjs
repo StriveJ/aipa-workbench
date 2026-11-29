@@ -21,6 +21,12 @@ function stamp() {
   return value.year + '-' + value.month + '-' + value.day + ' ' + value.hour + ':' + value.minute + ':' + value.second;
 }
 
+function decideLink(item, baseUrl) {
+  const next = '/decide?id=' + item.id;
+  const token = process.env.WB_ACCESS_TOKEN;
+  return token ? baseUrl + '/auth?k=' + encodeURIComponent(token) + '&next=' + encodeURIComponent(next) : baseUrl + next;
+}
+
 export function formatDecisionCard(item, { baseUrl = 'http://127.0.0.1:4318' } = {}) {
   const decision = item.decision || {};
   const percent = Math.round((decision.confidence ?? 0) * 100);
@@ -33,7 +39,7 @@ export function formatDecisionCard(item, { baseUrl = 'http://127.0.0.1:4318' } =
     '> <font color="warning">反方：' + (decision.counterargument || '（缺失）') + '</font>',
     ruledOut ? '> 已排除：\n' + ruledOut : '',
     '> 什么会改变结论：' + (decision.what_would_change || '（缺失）'),
-    '[打开工作台拍板](' + baseUrl + '/decide?id=' + item.id + ')',
+    '[打开工作台拍板](' + decideLink(item, baseUrl) + ')',
   ].filter(Boolean).join('\n');
 }
 

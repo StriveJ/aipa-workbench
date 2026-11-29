@@ -4,6 +4,7 @@ import { collectGitArtifacts } from './artifacts.mjs';
 import { runChecks } from './checks.mjs';
 import { serveStatic } from './static.mjs';
 import { validateDecision } from './decision.mjs';
+import { hasAccess, setSessionCookie, tokenFromEnv } from './auth.mjs';
 
 export const LEDGER_ACTION = {
   dispatch: 'dispatched',
@@ -49,6 +50,19 @@ export function createRouter({ store, version, adapters = null, adapter = null, 
     const parts = url.pathname.split('/').filter(Boolean);
     try {
       if (staticHandler(req, res)) return;
+
+      if (url.pathname === '/auth') {
+        const token = tokenFromEnv();
+        const given = url.searchParams.get('k') || '';
+        const next = url.searchParams.get('next') || '/';
+        if (!token || given !== token) return json(res, 401, { error: 'invalid access token' });
+        setSessionCookie(res, token);
+        res.writeHead(302, { location: next });
+        return res.end();
+      }
+      if (url.pathname !== '/version' && !hasAccess(req, url)) {
+        return json(res, 401, { error: 'unauthorized' });
+      }
       if (req.method === 'GET' && url.pathname === '/version') {
         return json(res, 200, { version, protocol: '0.1' });
       }
