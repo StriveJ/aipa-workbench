@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>指挥中心 · AIPA 工作台</title>
+<link rel="stylesheet" href="/dash.css">
+</head>
+<body>
+<div class="app">
+  <aside class="rail">
+    <div class="brand"><div class="logo">A</div><div><b>AIPA</b><small>指挥中心</small></div></div>
+    <nav class="nav">
+      <button class="active">总览</button>
+      <button onclick="location.href='/'">任务</button>
+      <button onclick="location.href='/inbox'">决策</button>
+      <button onclick="alert('执行器页开发中')">执行器</button>
+      <button onclick="alert('台账页开发中')">台账</button>
+    </nav>
+    <div class="spacer"></div>
+    <div class="foot"><span>云 · 7×24</span><i class="dot"></i></div>
+  </aside>
+  <main>
+    <div class="topbar">
+      <div><h1 id="title">指挥中心</h1><div class="sub" id="sub">加载中…</div></div>
+      <div class="actions">
+        <span class="ver" id="version"></span>
+        <button class="btn" onclick="location.reload()">刷新</button>
+        <button class="btn primary" onclick="location.href='/'">＋ 派单</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <section class="card hero" id="focus-card">
+        <h3>今日焦点 <span class="more" id="focus-count"></span></h3>
+        <div id="focus-list"></div>
+      </section>
+
+      <section class="card approval" id="approval-card">
+        <h3>待你拍板 <span class="more" id="approval-count"></span></h3>
+        <div id="approval-list"></div>
+      </section>
+
+      <section class="card exec">
+        <h3>执行器</h3>
+        <div id="exec-list"></div>
+      </section>
+
+      <section class="card projects">
+        <h3>项目进度</h3>
+        <div id="project-list"></div>
+      </section>
+
+      <section class="card feed">
+        <h3>最近更新</h3>
+        <div id="recent-list"></div>
+      </section>
+
+      <section class="card stats">
+        <h3>今天</h3>
+        <div class="kpis" id="kpis"></div>
+      </section>
+
+      <section class="card ledger">
+        <h3>最近台账</h3>
+        <div id="ledger-list"></div>
+      </section>
+
+      <section class="card verify">
+        <h3>验收</h3>
+        <div class="kpis" id="verify-stats"></div>
+      </section>
+
+      <section class="card rules">
+        <h3>闸门</h3>
+        <div class="rule"><b>L0</b><span>只读，静默留痕</span></div>
+        <div class="rule"><b>L1</b><span>本地写，自办后简报</span></div>
+        <div class="rule"><b>L2</b><span>不可逆/对外，先拍板</span></div>
+        <div class="rule"><b>L3</b><span>只给选项，不代做</span></div>
+      </section>
+    </div>
+  </main>
+</div>
+<script type="module" src="/dash.js"></script>
+</body>
+</html>

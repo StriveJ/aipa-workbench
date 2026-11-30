@@ -236,3 +236,23 @@ test('serves the decision page', async () => {
     assert.equal(js.status, 200);
   });
 });
+
+test('serves the dashboard page', async () => {
+  await withApp(async url => {
+    const html = await fetch(url + '/dash');
+    assert.equal(html.status, 200);
+    assert.match(html.headers.get('content-type'), /text\/html/);
+    const js = await fetch(url + '/dash.js');
+    assert.equal(js.status, 200);
+  });
+});
+
+test('serves the decision inbox page', async () => {
+  await withApp(async url => {
+    const html = await fetch(url + '/inbox');
+    assert.equal(html.status, 200);
+    assert.match(html.headers.get('content-type'), /text\/html/);
+    const js = await fetch(url + '/inbox.js');
+    assert.equal(js.status, 200);
+  });
+});

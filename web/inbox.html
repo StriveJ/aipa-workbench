@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>决策收件箱 · AIPA 工作台</title>
+<link rel="stylesheet" href="/dash.css">
+<style>
+  .inbox{max-width:760px;margin:0 auto}
+  .item{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+  .item h2{font-size:16px;margin:0 0 6px}
+  .item .meta{color:var(--muted);font-size:10px;margin-bottom:10px}
+  .item .rec{font-size:13px;line-height:1.6;margin-bottom:8px}
+  .item .counter{font-size:11px;line-height:1.6;color:#f2c9c9;background:rgba(255,122,122,.07);border:1px solid rgba(255,122,122,.2);border-radius:10px;padding:10px}
+  .item .go{display:inline-block;margin-top:12px;background:linear-gradient(135deg,var(--green),#2aa877);color:#04231a;border-radius:10px;padding:9px 14px;font-size:12px;font-weight:700;text-decoration:none}
+  .item .go.secondary{background:transparent;border:1px solid var(--line);color:#d7e7dc;font-weight:500;margin-left:8px}
+  .empty{color:var(--muted);font-size:12px;padding:40px 10px;text-align:center}
+  .head{max-width:760px;margin:0 auto 18px;display:flex;align-items:center;gap:10px}
+  .head h1{font-size:20px;margin:0}
+  .head span{color:var(--muted);font-size:11px}
+  .head a{margin-left:auto;color:var(--green2);font-size:11px;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="inbox">
+  <div class="head"><h1>决策收件箱</h1><span id="count">加载中…</span><a href="/dash">← 指挥中心</a></div>
+  <div id="list"></div>
+</div>
+<script type="module" src="/inbox.js"></script>
+</body>
+</html>
