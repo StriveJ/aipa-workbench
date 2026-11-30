@@ -97,6 +97,8 @@ export function createRouter({ store, version, adapters = null, adapter = null, 
           const device = String(body.device || req.headers['x-agent-device'] || 'home-agent');
           const agent = store.putAgent({
             id: device,
+            label: String(body.label || device),
+            hostname: String(body.hostname || ''),
             capabilities: Array.isArray(body.capabilities) ? body.capabilities : [],
             current_task: body.current_task || null,
             sandbox: Boolean(body.sandbox),

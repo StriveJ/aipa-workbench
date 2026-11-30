@@ -114,9 +114,10 @@ async function load() {
       const info = document.createElement('div');
       info.className = 'info';
       const b = document.createElement('b');
-      b.textContent = agent.id;
+      b.textContent = agent.label || agent.id;
       const span = document.createElement('span');
-      span.textContent = (agent.capabilities || []).join('/') + ' · ' + (agent.online ? (agent.current_task ? '执行 ' + agent.current_task : '空闲') : '离线 ' + rel(agent.last_seen));
+      const prefix = agent.label && agent.label !== agent.id ? agent.id + ' · ' : '';
+      span.textContent = prefix + (agent.capabilities || []).join('/') + ' · ' + (agent.online ? (agent.current_task ? '执行 ' + agent.current_task : '空闲') : '离线 ' + rel(agent.last_seen));
       info.append(b, span);
       const tag = document.createElement('span');
       tag.className = 'tag ' + (agent.online ? 'run' : 'warn');

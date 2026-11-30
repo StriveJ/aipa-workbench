@@ -125,7 +125,7 @@ async function beat(currentTask = null, force = false) {
     await fetch(cloud + '/agent/heartbeat', {
       method: 'POST',
       headers,
-      body: JSON.stringify({ device, capabilities, current_task: currentTask, sandbox: process.env.WB_AGENT_SANDBOX === '1' || config.sandbox === true }),
+      body: JSON.stringify({ device, label: config.label || device, hostname: hostname(), capabilities, current_task: currentTask, sandbox: process.env.WB_AGENT_SANDBOX === '1' || config.sandbox === true }),
     });
   } catch { /* the next loop retries */ }
 }
