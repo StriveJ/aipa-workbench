@@ -30,14 +30,29 @@
 ## 运行
 
 ```powershell
-$env:WB_CLOUD_URL="https://www.aipa-ai.cloud:8443"
-$env:WB_AGENT_TOKEN="<agent token>"
-$env:WB_AGENT_ID="DESKTOP-3FBEMTL"
-$env:WB_AGENT_CWD="D:\code\Thinking\IIA\new\aipa-workbench"
 node agent/worker.mjs
 ```
 
-轮询间隔 `WB_AGENT_POLL_MS` 默认 10 秒。
+配置优先读环境变量，其次读 `data/agent.json`（gitignored）：
+
+```json
+{ "cloud": "https://www.aipa-ai.cloud:8443", "token": "...", "device": "DESKTOP-3FBEMTL", "cwd": "D:/code/.../aipa-workbench", "pollMs": 5000 }
+```
+
+日志写到 `data/agent.log`（JSONL）。
+
+## 开机自启
+
+`agent/start-agent.vbs` 用隐藏窗口启动 worker；注册表 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` 下 `AIPA Agent Bridge` 指向它。不需要管理员权限。
+
+## 产物回传
+
+任务结束后 agent 收集：
+
+- `git status --porcelain` → `status.txt`；
+- `git diff` + `--cached` → `patch.diff`。
+
+通过 `POST /agent/report` 的 `artifacts: [{type, name, content}]` 上报；云端写入 `data/artifacts/<任务 id>/`，计算 sha256，任务卡里只存路径与哈希，不再存正文。
 
 ## 安全
 
@@ -50,11 +65,13 @@ node agent/worker.mjs
 
 - 本机 e2e：claim → DSH 执行 → `verifying`，2 步，台账完整；
 - 云端 e2e：家里 agent 连云领取 `wb-20261130-3d5b`，执行后云上状态 `verifying`；
+- 产物：`wb-20261130-d89a` 上报 `status.txt`，云端落盘 `data/artifacts/<id>/status.txt`，带 sha256；
+- 自启：注册表 Run 项已写入，VBS 隐藏启动，`data/agent.log` 出现 `started`；
 - 41 个测试全过。
 
 ## 下一步
 
-1. 产物回传（diff/测试输出）与 sha256；
-2. agent 常驻化（Windows 服务 / 开机自启）；
-3. 多设备路由（按能力与在线状态）；
-4. 沙盘与回滚在 agent 侧执行。
+1. agent 常驻化的更稳形态（Windows 服务，掉线自动重启）；
+2. 多设备路由（按能力与在线状态）；
+3. 沙盘与回滚在 agent 侧执行；
+4. 产物预览（任务详情里直接看 diff）。
