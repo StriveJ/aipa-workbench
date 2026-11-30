@@ -26,6 +26,16 @@ function decideLink(item, baseUrl) {
   return baseUrl + '/decide?id=' + item.id;
 }
 
+function isLocalBaseUrl(value) {
+  try {
+    const host = new URL(value).hostname;
+    return host === 'localhost' || host === '127.0.0.1' || host === '::1' ||
+      /^192\.168\./.test(host) || /^10\./.test(host) || /^172\.(1[6-9]|2\d|3[01])\./.test(host);
+  } catch {
+    return true;
+  }
+}
+
 export function formatDecisionCard(item, { baseUrl = 'http://127.0.0.1:4318' } = {}) {
   const decision = item.decision || {};
   const percent = Math.round((decision.confidence ?? 0) * 100);
@@ -38,6 +48,7 @@ export function formatDecisionCard(item, { baseUrl = 'http://127.0.0.1:4318' } =
     '> <font color="warning">反方：' + (decision.counterargument || '（缺失）') + '</font>',
     ruledOut ? '> 已排除：\n' + ruledOut : '',
     '> 什么会改变结论：' + (decision.what_would_change || '（缺失）'),
+    '> 入口：' + baseUrl,
     '[打开工作台拍板](' + decideLink(item, baseUrl) + ')',
   ].filter(Boolean).join('\n');
 }
@@ -58,10 +69,14 @@ export function createNotifier({ root, webhook = loadWecomConfig(root).webhook, 
     enabled: Boolean(webhook),
     async decision(item, options = {}) {
       if (!webhook) return { ok: false, skipped: true };
+      const baseUrl = options.baseUrl || process.env.WB_PUBLIC_URL || 'http://127.0.0.1:4318';
+      if (isLocalBaseUrl(baseUrl) && process.env.WB_NOTIFY_ALLOW_LOCAL !== '1') {
+        return { ok: false, skipped: true, reason: 'local base url cannot be opened from a phone: ' + baseUrl };
+      }
       const response = await fetchImpl(webhook, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ msgtype: 'markdown', markdown: { content: formatDecisionCard(item, options) } }),
+        body: JSON.stringify({ msgtype: 'markdown', markdown: { content: formatDecisionCard(item, { ...options, baseUrl }) } }),
       });
       const body = await response.json().catch(() => ({}));
       return { ok: response.ok && body.errcode === 0, status: response.status, errcode: body.errcode };

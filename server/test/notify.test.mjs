@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createApp } from '../index.mjs';
-import { formatDecisionCard } from '../notify.mjs';
+import { createNotifier, formatDecisionCard } from '../notify.mjs';
 
 const decision = {
   recommendation: '先加参数，不动默认行为',
@@ -27,7 +27,16 @@ test('decision card markdown carries the counterargument and a link', () => {
   assert.match(text, /82%/);
   assert.match(text, /发送于 \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}/);
   assert.match(text, /https:\/\/wb\.example\/decide\?id=wb-20261129-abcd/);
+  assert.match(text, /入口：https:\/\/wb\.example/);
   assert.match(text, /全量重导/);
+});
+
+test('a loopback entry URL is not pushed to the phone', async () => {
+  let called = false;
+  const notifier = createNotifier({ root: 'C:/nonexistent', webhook: 'https://example.invalid/hook', fetchImpl: async () => { called = true; return { ok: true, json: async () => ({ errcode: 0 }) }; } });
+  const result = await notifier.decision(item, { baseUrl: 'http://127.0.0.1:4318' });
+  assert.equal(result.skipped, true);
+  assert.equal(called, false);
 });
 
 async function withApp(run, options) {
