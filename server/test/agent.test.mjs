@@ -1,13 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { createApp } from '../index.mjs';
 
 async function withApp(run) {
   const previous = process.env.WB_AGENT_TOKEN;
   process.env.WB_AGENT_TOKEN = 'agent-secret';
-  const app = createApp({ adapter: { run: async () => ({}) } });
+  const artifactsDir = mkdtempSync(join(tmpdir(), 'wb-agent-artifacts-'));
+  const app = createApp({ adapter: { run: async () => ({}) }, artifactsDir });
   const url = await app.listen();
-  try { await run(url); } finally {
+  try { await run(url, artifactsDir); } finally {
     await app.close();
     if (previous === undefined) delete process.env.WB_AGENT_TOKEN; else process.env.WB_AGENT_TOKEN = previous;
   }
@@ -36,7 +40,7 @@ test('agent endpoints require the agent token', async () => {
 });
 
 test('agent claims a queued task, runs it, and reports back', async () => {
-  await withApp(async url => {
+  await withApp(async (url, artifactsDir) => {
     const created = await post(url, '/work-items', task(), { 'content-type': 'application/json' });
     const claimed = await get(url, '/agent/next');
     assert.equal(claimed.status, 200);
@@ -53,9 +57,13 @@ test('agent claims a queued task, runs it, and reports back', async () => {
       status: 'done',
       steps: [{ at: new Date().toISOString(), role: 'executor', kind: 'message', summary: 'done' }],
       text: '任务完成',
+      artifacts: [{ type: 'diff', name: 'patch.diff', content: '+ bridge\n' }],
     });
     assert.equal(reported.status, 200);
     assert.equal(reported.body.item.state, 'verifying');
+    assert.equal(reported.body.item.artifacts.length, 1);
+    assert.equal(reported.body.item.artifacts[0].sha256.length, 64);
+    assert.ok(existsSync(reported.body.item.artifacts[0].path));
 
     const detail = await get(url, '/work-items/' + created.body.id, {});
     assert.ok(detail.body.ledger.some(entry => entry.action === 'executed'));

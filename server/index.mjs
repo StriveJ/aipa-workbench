@@ -10,12 +10,12 @@ import { createNotifier } from './notify.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
-export function createApp({ dbPath = ':memory:', adapter = null, adapters = null, inflight = new Set(), notifier = null } = {}) {
+export function createApp({ dbPath = ':memory:', adapter = null, adapters = null, inflight = new Set(), notifier = null, artifactsDir = null } = {}) {
   const version = readFileSync(join(here, '..', 'VERSION'), 'utf8').trim();
   const store = new Store(dbPath);
   const runners = adapters || { dsh: adapter || createDshAdapter(), workbuddy: createWorkbuddyAdapter() };
   const notify = notifier || createNotifier({ root: join(here, '..') });
-  const route = createRouter({ store, version, adapters: runners, inflight, notifier: notify, artifactsDir: join(here, '..', 'data', 'artifacts'), webDir: join(here, '..', 'web') });
+  const route = createRouter({ store, version, adapters: runners, inflight, notifier: notify, artifactsDir: artifactsDir || join(here, '..', 'data', 'artifacts'), webDir: join(here, '..', 'web') });
   const server = createServer((req, res) => {
     route(req, res).catch(error => {
       res.writeHead(500, { 'content-type': 'application/json' });

@@ -1,6 +1,6 @@
 import { newWorkItem, validateCreate } from './store.mjs';
 import { transition, TERMINAL } from './states.mjs';
-import { collectGitArtifacts } from './artifacts.mjs';
+import { collectGitArtifacts, saveAgentArtifacts } from './artifacts.mjs';
 import { runChecks } from './checks.mjs';
 import { serveStatic } from './static.mjs';
 import { validateDecision } from './decision.mjs';
@@ -65,6 +65,7 @@ export function createRouter({ store, version, adapters = null, adapter = null, 
         }
         if (url.pathname === '/agent/report' && req.method === 'POST') {
           const body = await readBody(req);
+          const savedArtifacts = saveAgentArtifacts({ workItemId: body.id, artifacts: body.artifacts, rootDir: artifactsDir });
           const result = reportResult({
             store, version,
             id: body.id,
@@ -72,7 +73,7 @@ export function createRouter({ store, version, adapters = null, adapter = null, 
             status: body.status === 'done' ? 'done' : 'failed',
             steps: body.steps,
             text: body.text,
-            artifacts: body.artifacts,
+            artifacts: savedArtifacts,
           });
           return json(res, result.status, result.error ? { error: result.error } : { item: result.item });
         }
