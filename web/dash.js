@@ -62,7 +62,7 @@ async function load() {
   focus.innerHTML = '';
   $('focus-count').textContent = active.length + ' 个';
   if (!active.length) empty(focus, '没有进行中的任务');
-  for (const item of active.slice(0, 4)) focus.append(row(item, () => location.href = '/decide?id=' + item.id));
+  for (const item of active.slice(0, 4)) focus.append(row(item, () => location.href = '/task?id=' + item.id));
 
   const approvalList = $('approval-list');
   approvalList.innerHTML = '';

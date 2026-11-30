@@ -8,7 +8,7 @@ const TYPES = {
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
 };
-const ALLOWED = new Set(['/index.html', '/app.js', '/style.css', '/decide.html', '/decide.js', '/decide.css', '/login.html', '/login.js', '/setup.html', '/setup.js', '/dash.html', '/dash.js', '/dash.css', '/inbox.html', '/inbox.js']);
+const ALLOWED = new Set(['/index.html', '/app.js', '/style.css', '/decide.html', '/decide.js', '/decide.css', '/login.html', '/login.js', '/setup.html', '/setup.js', '/dash.html', '/dash.js', '/dash.css', '/inbox.html', '/inbox.js', '/task.html', '/task.js']);
 
 export function serveStatic({ webDir }) {
   return function tryServe(req, res) {
@@ -20,6 +20,7 @@ export function serveStatic({ webDir }) {
       : url.pathname === '/setup' ? '/setup.html'
       : url.pathname === '/dash' ? '/dash.html'
       : url.pathname === '/inbox' ? '/inbox.html'
+      : url.pathname === '/task' ? '/task.html'
       : url.pathname;
     if (!ALLOWED.has(path)) return false;
     try {

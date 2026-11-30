@@ -90,6 +90,15 @@ acceptance 里带 `check.command` 的条目，agent 会在任务工作区（沙�
 - 有命令失败 → 留在 `verifying`，等你看；
 - 只有人工验收 → 留在 `verifying`。
 
+## 收尾与验收界面
+
+`/task?id=<任务>` 是任务详情页：
+
+- 显示状态、能力、执行器、验收检查（含输出）、产物哈希、执行步骤、完整台账；
+- 按状态给动作：`verifying` → 通过/失败；`awaiting-close` → 完成/退回重做；`awaiting-approval` → 去拍板；运行中/阻塞 → 取消；
+- 产物可直接在页面里查看（`/work-items/:id/artifacts/:name`，需要登录）；
+- 指挥中心的进行中/阻塞任务点进去就是这一页。
+
 ## 应用产物（落地）
 
 ```powershell
@@ -117,8 +126,9 @@ node agent/apply.mjs --id <任务 id> --yes    # 不确认
 - 沙盘：`wb-20261130-10bd` 在临时 worktree 里创建文件，产物回传，主仓库没有该文件，worktree 已清理；
 - 落地：`wb-20261130-4d22` 产出 `patch.diff`，`agent/apply.mjs --check` 通过后应用，README 多出一行，台账写 `applied`；
 - 验收：`wb-20261130-3cea` 命令检查通过 → `awaiting-close`；`wb-20261130-fbdb` 命令失败 → 留在 `verifying`，失败输出已记录；
+- 收尾：在任务页点「完成」后 `done`，台账写 `closed: awaiting-close -> done`；
 - 自启：注册表 Run 项已写入，VBS 隐藏启动，`data/agent.log` 出现 `started`；
-- 45 个测试全过。
+- 46 个测试全过。
 
 ## 下一步
 

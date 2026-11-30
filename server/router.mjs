@@ -241,6 +241,13 @@ export function createRouter({ store, version, adapters = null, adapter = null, 
         if (req.method === 'GET' && parts.length === 2) {
           return json(res, 200, { item, ledger: store.ledger(id) });
         }
+        if (req.method === 'GET' && parts[2] === 'artifacts' && parts[3]) {
+          const name = basename(decodeURIComponent(parts[3]));
+          const path = join(artifactsDir, id, name);
+          if (!existsSync(path)) return json(res, 404, { error: 'artifact not found' });
+          res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' });
+          return res.end(readFileSync(path));
+        }
         if (req.method === 'POST' && parts[2] === 'request-approval') {
           const body = await readBody(req);
           const problems = validateDecision(body.decision);

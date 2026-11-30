@@ -256,3 +256,13 @@ test('serves the decision inbox page', async () => {
     assert.equal(js.status, 200);
   });
 });
+
+test('serves the task detail page', async () => {
+  await withApp(async url => {
+    const html = await fetch(url + '/task');
+    assert.equal(html.status, 200);
+    assert.match(html.headers.get('content-type'), /text\/html/);
+    const js = await fetch(url + '/task.js');
+    assert.equal(js.status, 200);
+  });
+});
