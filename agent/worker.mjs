@@ -197,7 +197,19 @@ async function cycle() {
   const workspace = prepareWorkspace();
   try {
     const snapshot = createSnapshot(workspace.cwd);
-    const handle = adapter.run({ prompt: promptFor(item), cwd: workspace.cwd });
+    const streamed = [];
+    let lastProgress = 0;
+    const onStep = step => {
+      streamed.push(step);
+      const now = Date.now();
+      if (now - lastProgress < 5000) return;
+      lastProgress = now;
+      void fetch(cloud + '/agent/progress', {
+        method: 'POST', headers,
+        body: JSON.stringify({ id: item.id, execution_id: executionId, steps: streamed.slice(-200) }),
+      }).catch(() => {});
+    };
+    const handle = adapter.run({ prompt: promptFor(item), cwd: workspace.cwd, onStep });
     const result = await handle.done;
     const artifacts = collectArtifacts(snapshot, workspace.cwd);
     const checks = runChecks(item, workspace.cwd);

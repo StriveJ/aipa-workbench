@@ -90,6 +90,7 @@ async function load() {
     go.addEventListener('click', () => location.href = '/decide?id=' + id);
     actions.append(go);
   }
+  if (['running', 'blocked'].includes(item.state)) actions.append(actionButton('重新排队', 'requeue'));
   if (['running', 'queued', 'blocked'].includes(item.state)) actions.append(actionButton('取消任务', 'cancel', 'danger'));
 
   const hasPatch = (item.artifacts || []).some(artifact => String(artifact.path || '').endsWith('patch.diff'));

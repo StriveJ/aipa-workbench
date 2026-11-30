@@ -174,6 +174,21 @@ test('apply requests are queued for the agent and cleared after applying', async
   });
 });
 
+test('a running task can be requeued and claimed again', async () => {
+  await withApp(async url => {
+    const created = await post(url, '/work-items', task(), { 'content-type': 'application/json' });
+    const first = await get(url, '/agent/next');
+    assert.equal(first.status, 200);
+    const requeued = await post(url, '/work-items/' + created.body.id + '/requeue', {});
+    assert.equal(requeued.status, 200);
+    assert.equal(requeued.body.item.state, 'queued');
+    assert.equal(requeued.body.item.executor, null);
+    const second = await get(url, '/agent/next');
+    assert.equal(second.status, 200);
+    assert.equal(second.body.item.id, created.body.id);
+  });
+});
+
 test('a finished task pushes a task event to the notifier', async () => {
   const events = [];
   const notifier = { task: async item => { events.push(item); return { ok: true }; } };

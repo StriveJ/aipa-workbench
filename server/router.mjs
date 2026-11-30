@@ -105,6 +105,17 @@ export function createRouter({ store, version, adapters = null, adapter = null, 
           });
           return json(res, 200, { ok: true, agent });
         }
+        if (url.pathname === '/agent/progress' && req.method === 'POST') {
+          const body = await readBody(req);
+          const item = store.get(body.id);
+          if (!item) return json(res, 404, { error: 'work item not found' });
+          const execution = (item.executions || []).find(entry => entry.id === body.execution_id);
+          if (!execution) return json(res, 409, { error: 'execution not found' });
+          execution.steps = Array.isArray(body.steps) ? body.steps.slice(0, 500) : execution.steps;
+          item.updated_at = new Date().toISOString();
+          store.update(item);
+          return json(res, 200, { ok: true, steps: execution.steps.length });
+        }
         if (url.pathname === '/agent/item' && req.method === 'GET') {
           const item = store.get(String(url.searchParams.get('id') || ''));
           if (!item) return json(res, 404, { error: 'work item not found' });
@@ -268,6 +279,20 @@ export function createRouter({ store, version, adapters = null, adapter = null, 
           if (!existsSync(path)) return json(res, 404, { error: 'artifact not found' });
           res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' });
           return res.end(readFileSync(path));
+        }
+        if (req.method === 'POST' && parts[2] === 'requeue') {
+          if (!['running', 'blocked'].includes(item.state)) return json(res, 409, { error: 'cannot requeue from ' + item.state });
+          const execution = (item.executions || []).at(-1);
+          if (execution && execution.result === 'running') {
+            execution.result = 'aborted';
+            execution.ended_at = new Date().toISOString();
+          }
+          item.state = 'queued';
+          item.executor = null;
+          item.updated_at = new Date().toISOString();
+          store.update(item);
+          store.appendLedger({ work_item_id: id, actor: 'user', action: 'requeued', result: '-> queued (agent lost or restarted)', version });
+          return json(res, 200, { item });
         }
         if (req.method === 'POST' && parts[2] === 'apply') {
           const hasPatch = (item.artifacts || []).some(artifact => String(artifact.path || '').endsWith('patch.diff'));

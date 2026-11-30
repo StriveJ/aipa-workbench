@@ -6,7 +6,7 @@
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 
-const DEFAULT_TIMEOUT_MS = 10 * 60_000;
+const DEFAULT_TIMEOUT_MS = Number(process.env.WB_DSH_TIMEOUT_MS || 20 * 60_000);
 
 export function createDshAdapter({
   command = 'cmd.exe',
@@ -15,8 +15,9 @@ export function createDshAdapter({
   timeoutMs = DEFAULT_TIMEOUT_MS,
 } = {}) {
   const inflight = new Map();
+  const idleTimeoutMs = Number(process.env.WB_DSH_IDLE_TIMEOUT_MS || 180_000);
 
-  function run({ prompt, cwd: workdir = cwd }) {
+  function run({ prompt, cwd: workdir = cwd, onStep = null }) {
     // The ACP profile reads DSH_PERMISSION_MODE; workspace-write fails its sandbox grant on this
     // machine (ACL), leaving the agent stuck before it can edit anything. The workbench is a
     // single-user local control plane, so it runs the executor with full access and records every
@@ -28,6 +29,10 @@ export function createDshAdapter({
     });
     const pending = new Map();
     const steps = [];
+    const pushStep = step => {
+      steps.push(step);
+      try { onStep?.(step); } catch { /* progress reporting must not break the run */ }
+    };
     const chunks = [];
     let stderr = '';
     let nextId = 1;
@@ -36,11 +41,16 @@ export function createDshAdapter({
 
     const done = new Promise((resolve, reject) => {
       const timer = setTimeout(() => finish(new Error('dsh acp timeout after ' + timeoutMs + 'ms')), timeoutMs);
+      let lastEvent = Date.now();
+      const idle = setInterval(() => {
+        if (Date.now() - lastEvent > idleTimeoutMs) finish(new Error('dsh acp idle for ' + idleTimeoutMs + 'ms'));
+      }, 15_000);
 
       function finish(error, value) {
         if (settled) return;
         settled = true;
         clearTimeout(timer);
+        clearInterval(idle);
         try { child.kill(); } catch { /* already gone */ }
         if (error) reject(error); else resolve(value);
       }
@@ -58,6 +68,7 @@ export function createDshAdapter({
       });
 
       createInterface({ input: child.stdout }).on('line', line => {
+        lastEvent = Date.now();
         const text = line.trim();
         if (!text) return;
         let message;
@@ -74,7 +85,7 @@ export function createDshAdapter({
         if (message.method === 'session/request_permission' && message.id !== undefined) {
           const options = message.params?.options || [];
           const allow = options.find(option => String(option.kind || '').startsWith('allow')) || options[0];
-          steps.push({ at: new Date().toISOString(), role: 'executor', kind: 'tool', summary: '[permission] ' + (message.params?.toolCall?.title || 'tool') + ' -> ' + (allow?.name || 'none') });
+          pushStep({ at: new Date().toISOString(), role: 'executor', kind: 'tool', summary: '[permission] ' + (message.params?.toolCall?.title || 'tool') + ' -> ' + (allow?.name || 'none') });
           child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: message.id, result: { outcome: allow ? { outcome: 'selected', optionId: allow.optionId } : { outcome: 'cancelled' } } }) + '\n');
           return;
         }
@@ -87,11 +98,11 @@ export function createDshAdapter({
           const at = new Date().toISOString();
           if (update?.sessionUpdate === 'agent_message_chunk' && update.content?.type === 'text') {
             chunks.push(update.content.text);
-            steps.push({ at, role: 'executor', kind: 'message', summary: update.content.text.slice(0, 200) });
+            pushStep({ at, role: 'executor', kind: 'message', summary: update.content.text.slice(0, 200) });
           } else if (update?.sessionUpdate === 'tool_call') {
-            steps.push({ at, role: 'executor', kind: 'tool', summary: update.title || update.toolCallId || 'tool call' });
+            pushStep({ at, role: 'executor', kind: 'tool', summary: update.title || update.toolCallId || 'tool call' });
           } else if (update?.sessionUpdate === 'agent_thought_chunk') {
-            steps.push({ at, role: 'executor', kind: 'message', summary: '[thought] ' + String(update.content?.text || '').slice(0, 160) });
+            pushStep({ at, role: 'executor', kind: 'message', summary: '[thought] ' + String(update.content?.text || '').slice(0, 160) });
           }
         }
       });
