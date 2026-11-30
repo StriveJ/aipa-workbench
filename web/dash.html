@@ -12,12 +12,9 @@
     <div class="brand"><div class="logo">A</div><div><b>AIPA</b><small>指挥中心</small></div></div>
     <nav class="nav">
       <button class="active">总览</button>
-      <button onclick="location.href='/legacy'">任务</button>
       <button onclick="location.href='/inbox'">决策</button>
       <button onclick="location.href='/risk-sentinel'">风险</button>
       <button onclick="location.href='/debt-review'">理解债</button>
-      <button onclick="alert('执行器页开发中')">执行器</button>
-      <button onclick="alert('台账页开发中')">台账</button>
     </nav>
     <div class="spacer"></div>
     <div class="foot"><span>云 · 7×24</span><i class="dot"></i></div>
@@ -92,17 +89,21 @@
   <div class="sheet">
     <div class="sheet-head"><b>派个活</b><button class="x" id="compose-close">×</button></div>
     <textarea id="compose-text" placeholder="一句话说清楚要做什么，越具体越好。例：给任务详情加一个复制任务 ID 的按钮"></textarea>
-    <div class="compose-row">
-      <select id="compose-gate">
-        <option value="L1">L1 · 本地写</option>
-        <option value="L2">L2 · 不可逆/对外</option>
-      </select>
-      <input id="compose-project" value="aipa-workbench" placeholder="项目">
-    </div>
+    <details class="compose-more">
+      <summary>更多设置（项目 / 闸门）</summary>
+      <div class="compose-row">
+        <select id="compose-gate">
+          <option value="L1">L1 · 本地改动（默认）</option>
+          <option value="L2">L2 · 不可逆/对外</option>
+        </select>
+        <input id="compose-project" value="aipa-workbench" placeholder="项目">
+      </div>
+    </details>
     <details class="compose-more">
       <summary>验收标准（默认：由我在任务页确认）</summary>
       <textarea id="compose-acceptance" placeholder="可选，例如：npm test 通过"></textarea>
     </details>
+    <div class="compose-hint">派出后 DESKTOP-3FBEMTL 会自动领取；不填验收标准就由你在任务页确认。</div>
     <div class="sheet-actions">
       <button id="compose-cancel">取消</button>
       <button class="primary" id="compose-create">派出去</button>

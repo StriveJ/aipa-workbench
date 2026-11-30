@@ -1,6 +1,13 @@
 const $ = id => document.getElementById(id);
 const id = new URLSearchParams(location.search).get('id');
-const LABEL = { queued: '排队', routing: '选执行器', running: '执行中', verifying: '待验收', 'awaiting-close': '待收尾', 'awaiting-approval': '待拍板', blocked: '阻塞', done: '完成', cancelled: '取消', failed: '失败' };
+const LABEL = { queued: '排队', routing: '选执行器', running: '执行中', verifying: '待验收', 'awaiting-close': '待收尾', 'awaiting-approval': '待拍板', blocked: '阻塞', done: '已完成', cancelled: '已取消', failed: '失败' };
+const ACTION_LABEL = {
+  created: '创建', dispatched: '派单', acknowledged: '领取', challenged: '挑战', approved: '拍板',
+  executed: '执行', checked: '验收', closed: '收尾', cancelled: '取消', blocked: '阻塞',
+  'apply-requested': '请求应用', applied: '应用', verified: '验收通过', failed: '失败', denied: '拒绝',
+};
+const ACTOR_LABEL = { user: '你', workbench: '工作台', executor: '执行器', verifier: '验收' };
+const localStamp = iso => iso ? new Date(iso).toLocaleString('sv-SE', { timeZone: 'Asia/Shanghai' }) : '';
 
 function chip(text, cls = '') {
   const el = document.createElement('span');
@@ -64,7 +71,7 @@ async function load() {
   const chips = $('chips');
   chips.innerHTML = '';
   for (const text of [item.project, item.gate, item.space, item.capability, item.executor?.kind, item.executor?.ref].filter(Boolean)) chips.append(chip(text));
-  chips.append(chip('更新 ' + String(item.updated_at || '').replace('T', ' ').slice(0, 16)));
+  chips.append(chip('更新 ' + localStamp(item.updated_at).slice(0, 16)));
 
   if (item.state === 'awaiting-close') {
     $('banner').hidden = false;
@@ -97,6 +104,24 @@ async function load() {
 
   const detail = $('detail');
   detail.innerHTML = '';
+
+  const request = card('需求');
+  const requestText = document.createElement('div');
+  requestText.className = 'rec';
+  requestText.textContent = item.request || '（没有写原始请求）';
+  request.append(requestText);
+  for (const entry of item.acceptance || []) {
+    const row = document.createElement('div');
+    row.className = 'step';
+    const mark = document.createElement('span');
+    mark.className = 'k';
+    mark.textContent = entry.verify === 'auto' ? '自动' : '人工';
+    const text = document.createElement('span');
+    text.textContent = entry.text;
+    row.append(mark, text);
+    request.append(row);
+  }
+  detail.append(request);
 
   if (item.decision) {
     const section = card('决策');
@@ -150,7 +175,7 @@ async function load() {
       key.className = 'k';
       key.textContent = execution.id;
       const text = document.createElement('span');
-      text.textContent = execution.executor + ' · ' + execution.result + ' · ' + String(execution.started_at || '').replace('T', ' ').slice(0, 16);
+      text.textContent = execution.executor + ' · ' + execution.result + ' · ' + localStamp(execution.started_at).slice(0, 16);
       head.append(key, text);
       section.append(head);
       for (const step of (execution.steps || []).slice(-12)) {
@@ -160,7 +185,7 @@ async function load() {
         role.className = 'k';
         role.textContent = step.role || step.kind || '';
         const summary = document.createElement('span');
-        summary.textContent = step.summary || step.text || '';
+        summary.textContent = String(step.summary || step.text || '').slice(0, 180);
         row.append(role, summary);
         section.append(row);
       }
@@ -179,8 +204,8 @@ async function load() {
     const row = document.createElement('div');
     row.className = 'ledger';
     const time = document.createElement('span');
-    time.textContent = String(entry.at || '').replace('T', ' ').slice(0, 19) + ' · ';
-    row.append(time, document.createTextNode(entry.actor + ' · ' + entry.action + (entry.result ? ' · ' + entry.result : '')));
+    time.textContent = localStamp(entry.at).slice(0, 19) + ' · ';
+    row.append(time, document.createTextNode((ACTOR_LABEL[entry.actor] || entry.actor) + ' · ' + (ACTION_LABEL[entry.action] || entry.action) + (entry.result ? ' · ' + entry.result : '')));
     ledgerSection.append(row);
   }
   detail.append(ledgerSection);

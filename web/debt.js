@@ -1,4 +1,5 @@
-﻿const $ = id => document.getElementById(id);
+const $ = id => document.getElementById(id);
+const localStamp = iso => iso ? new Date(iso).toLocaleString('sv-SE', { timeZone: 'Asia/Shanghai' }) : '';
 let remaining = 30 * 60;
 let timer = null;
 
@@ -11,12 +12,12 @@ function renderClock() {
 function stopTimer() {
   if (timer) clearInterval(timer);
   timer = null;
-  $('start').textContent = '寮€濮?;
+  $('start').textContent = '开始';
 }
 
 $('start').addEventListener('click', () => {
   if (timer) { stopTimer(); return; }
-  $('start').textContent = '鏆傚仠';
+  $('start').textContent = '暂停';
   timer = setInterval(() => {
     remaining -= 1;
     renderClock();
@@ -27,7 +28,7 @@ $('reset').addEventListener('click', () => { stopTimer(); remaining = 30 * 60; r
 
 async function post(action) {
   const summary = $('summary').value.trim();
-  if (!summary) { $('err').textContent = '鍐欎竴鍙ュ啀鎻愪氦'; return; }
+  if (!summary) { $('err').textContent = '写一句再提交'; return; }
   $('err').textContent = '';
   const response = await fetch('/debt', {
     method: 'POST', headers: { 'content-type': 'application/json' },
@@ -51,13 +52,13 @@ async function load() {
   $('outstanding').textContent = body.outstanding;
   $('accrued').textContent = body.accrued;
   $('repaid').textContent = body.repaid;
-  $('count').textContent = body.outstanding ? body.outstanding + ' 绗旀湭杩? : '娌℃湁鏈繕鐨勫€?;
+  $('count').textContent = body.outstanding ? body.outstanding + ' 笔未还' : '没有未还的债';
   const entries = $('entries');
   entries.innerHTML = '';
   if (!body.entries.length) {
     const empty = document.createElement('div');
     empty.className = 'empty';
-    empty.textContent = '杩樻病鏈夎褰?;
+    empty.textContent = '还没有记录。先写下第一笔没弄懂的事。';
     entries.append(empty);
     return;
   }
@@ -66,11 +67,11 @@ async function load() {
     row.className = 'entry';
     const tag = document.createElement('span');
     tag.className = 'tag ' + (entry.action === 'debt-repaid' ? 'run' : 'warn');
-    tag.textContent = entry.action === 'debt-repaid' ? '宸茶繕' : '璁颁笅';
+    tag.textContent = entry.action === 'debt-repaid' ? '已还' : '记下';
     const text = document.createElement('div');
     text.textContent = entry.result || '';
     const time = document.createElement('span');
-    time.textContent = String(entry.at || '').replace('T', ' ').slice(0, 16) + ' 路 ' + (entry.basis || 'work');
+    time.textContent = localStamp(entry.at).slice(0, 16) + ' · ' + (entry.basis || 'work');
     text.append(time);
     row.append(tag, text);
     entries.append(row);
@@ -78,6 +79,4 @@ async function load() {
 }
 
 renderClock();
-load().catch(error => { $('count').textContent = '鍔犺浇澶辫触锛? + error.message; });
-
-
+await load().catch(error => { $('count').textContent = '加载失败：' + error.message; });

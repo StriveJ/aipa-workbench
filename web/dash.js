@@ -15,6 +15,13 @@ function rel(iso) {
 }
 const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Shanghai' });
 const dayOf = iso => iso ? new Date(iso).toLocaleDateString('sv-SE', { timeZone: 'Asia/Shanghai' }) : '';
+const localStamp = iso => iso ? new Date(iso).toLocaleString('sv-SE', { timeZone: 'Asia/Shanghai' }) : '';
+const localTime = iso => localStamp(iso).slice(11, 16);
+const ACTION_LABEL = {
+  created: '创建', dispatched: '派单', acknowledged: '领取', challenged: '挑战', approved: '拍板',
+  executed: '执行', checked: '验收', closed: '收尾', cancelled: '取消', blocked: '阻塞',
+  'apply-requested': '请求应用', applied: '应用', verified: '验收通过', failed: '失败', denied: '拒绝',
+};
 
 function row(item, onClick) {
   const el = document.createElement('div');
@@ -49,14 +56,15 @@ async function load() {
   }
   const data = await response.json();
   const items = data.items || [];
-  const running = items.filter(item => item.state === 'running');
-  const verifying = items.filter(item => item.state === 'verifying');
-  const blocked = items.filter(item => item.state === 'blocked');
+  const visible = items.filter(item => item.state !== 'cancelled');
+  const running = visible.filter(item => item.state === 'running');
+  const verifying = visible.filter(item => item.state === 'verifying');
+  const blocked = visible.filter(item => item.state === 'blocked');
   const active = [...running, ...blocked];
-  const approvals = items.filter(item => item.state === 'awaiting-approval');
-  const doneToday = items.filter(item => item.state === 'done' && dayOf(item.updated_at) === today);
+  const approvals = visible.filter(item => item.state === 'awaiting-approval');
+  const doneToday = visible.filter(item => item.state === 'done' && dayOf(item.updated_at) === today);
 
-  $('sub').textContent = `${items.length} 个任务 · ${running.length} 执行中 · ${verifying.length} 待验收 · ${approvals.length} 待拍板 · 今天完成 ${doneToday.length}`;
+  $('sub').textContent = `${visible.length} 个任务 · ${running.length} 执行中 · ${verifying.length} 待验收 · ${approvals.length} 待拍板 · 今天完成 ${doneToday.length}`;
 
   const focus = $('focus-list');
   focus.innerHTML = '';
@@ -115,7 +123,7 @@ async function load() {
     }
   } else {
     const kinds = new Map();
-    for (const item of items) {
+    for (const item of visible) {
       const kind = item.executor?.kind || '未派单';
       if (!kinds.has(kind)) kinds.set(kind, []);
       kinds.get(kind).push(item);
@@ -140,7 +148,7 @@ async function load() {
   }
 
   const projects = new Map();
-  for (const item of items) {
+  for (const item of visible) {
     const key = item.project || '未归类';
     if (!projects.has(key)) projects.set(key, { total: 0, done: 0 });
     const entry = projects.get(key);
@@ -169,14 +177,14 @@ async function load() {
 
   const recent = $('recent-list');
   recent.innerHTML = '';
-  const latest = [...items].sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at))).slice(0, 5);
+  const latest = [...visible].sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at))).slice(0, 5);
   if (!latest.length) empty(recent, '还没有记录');
   for (const item of latest) {
     const el = document.createElement('div');
     el.className = 'event';
     const time = document.createElement('span');
     time.className = 't';
-    time.textContent = (item.updated_at || '').slice(11, 16);
+    time.textContent = localTime(item.updated_at);
     const dot = document.createElement('span');
     dot.className = 'g';
     const text = document.createElement('span');
@@ -212,18 +220,19 @@ async function load() {
 
   const ledgerList = $('ledger-list');
   ledgerList.innerHTML = '';
-  const recentEntries = entries.slice(-6).reverse();
+  const meaningful = entries.filter(entry => entry.action !== 'cancelled');
+  const recentEntries = (meaningful.length ? meaningful : entries).slice(-6).reverse();
   if (!recentEntries.length) empty(ledgerList, '还没有台账');
   for (const entry of recentEntries) {
     const el = document.createElement('div');
     el.className = 'event';
     const time = document.createElement('span');
     time.className = 't';
-    time.textContent = (entry.at || '').slice(11, 16);
+    time.textContent = localTime(entry.at);
     const dot = document.createElement('span');
     dot.className = 'g';
     const text = document.createElement('span');
-    text.textContent = entry.actor + ' · ' + entry.action + (entry.result ? ' · ' + String(entry.result).slice(0, 28) : '');
+    text.textContent = entry.actor + ' · ' + (ACTION_LABEL[entry.action] || entry.action) + (entry.result ? ' · ' + String(entry.result).slice(0, 28) : '');
     el.append(time, dot, text);
     ledgerList.append(el);
   }
@@ -295,6 +304,7 @@ $('compose-open').addEventListener('click', openCompose);
 $('compose-close').addEventListener('click', closeCompose);
 $('compose-cancel').addEventListener('click', closeCompose);
 compose.addEventListener('click', event => { if (event.target === compose) closeCompose(); });
+if (new URLSearchParams(location.search).get('new') === '1') openCompose();
 
 $('compose-create').addEventListener('click', async () => {
   const request = composeText.value.trim();

@@ -3,9 +3,9 @@ const $ = id => document.getElementById(id);
 function rel(iso) {
   if (!iso) return '';
   const minutes = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
-  if (minutes < 60) return minutes + ' 鍒嗛挓鍓?;
-  if (minutes < 1440) return Math.round(minutes / 60) + ' 灏忔椂鍓?;
-  return Math.round(minutes / 1440) + ' 澶╁墠';
+  if (minutes < 60) return minutes + ' 分钟前';
+  if (minutes < 1440) return Math.round(minutes / 60) + ' 小时前';
+  return Math.round(minutes / 1440) + ' 天前';
 }
 
 async function load() {
@@ -15,13 +15,13 @@ async function load() {
     return;
   }
   const risks = (await response.json()).risks || [];
-  $('count').textContent = risks.length ? risks.length + ' 鏉￠闄? : '娌℃湁椋庨櫓';
+  $('count').textContent = risks.length ? risks.length + ' 条风险' : '没有风险';
   const list = $('list');
   list.innerHTML = '';
   if (!risks.length) {
     const empty = document.createElement('div');
     empty.className = 'empty';
-    empty.textContent = '浜旀潯瑙勫垯閮芥病鍝嶃€傚彲浠ュ畨蹇冨共娲汇€?;
+    empty.textContent = '五条规则都没响。可以安心干活。';
     list.append(empty);
     return;
   }
@@ -41,15 +41,14 @@ async function load() {
     const detail = document.createElement('span');
     detail.textContent = risk.detail;
     const time = document.createElement('span');
-    time.textContent = '鏇存柊浜?' + rel(risk.since);
+    time.textContent = '更新于 ' + rel(risk.since);
     body.append(title, detail, time);
-    const id = document.createElement('span');
-    id.className = 'badge';
-    id.textContent = risk.rule;
-    box.append(badge, body, id);
+    const rule = document.createElement('span');
+    rule.className = 'badge';
+    rule.textContent = risk.rule;
+    box.append(badge, body, rule);
     list.append(box);
   }
 }
 
-load().catch(error => { $('count').textContent = '鍔犺浇澶辫触锛? + error.message; });
-
+await load().catch(error => { $('count').textContent = '加载失败：' + error.message; });
