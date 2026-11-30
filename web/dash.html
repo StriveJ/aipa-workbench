@@ -14,6 +14,8 @@
       <button class="active">总览</button>
       <button onclick="location.href='/'">任务</button>
       <button onclick="location.href='/inbox'">决策</button>
+      <button onclick="location.href='/risk-sentinel'">风险</button>
+      <button onclick="location.href='/debt-review'">理解债</button>
       <button onclick="alert('执行器页开发中')">执行器</button>
       <button onclick="alert('台账页开发中')">台账</button>
     </nav>
@@ -59,6 +61,11 @@
       <section class="card stats">
         <h3>今天</h3>
         <div class="kpis" id="kpis"></div>
+      </section>
+
+      <section class="card risks">
+        <h3>风险哨兵 <span class="more" id="risk-count"></span></h3>
+        <div id="risk-list"></div>
       </section>
 
       <section class="card ledger">

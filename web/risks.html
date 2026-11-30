@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>风险哨兵 · AIPA 工作台</title>
+<link rel="stylesheet" href="/dash.css">
+<style>
+  .wrap{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+  .head{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+  .head h1{font-size:20px;margin:0}
+  .head span{color:var(--muted);font-size:11px}
+  .head a{margin-left:auto;color:var(--green2);font-size:11px;text-decoration:none}
+  .risk{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:linear-gradient(180deg,var(--panel),var(--bg2))}
+  .risk.high{border-color:rgba(255,143,143,.3);background:linear-gradient(180deg,#1c1214,#120d0e)}
+  .risk.medium{border-color:rgba(240,179,91,.3);background:linear-gradient(180deg,#1b1710,#12100c)}
+  .risk .body{flex:1;min-width:0}
+  .risk b{font-size:13px;display:block}
+  .risk b a{color:var(--ink);text-decoration:none}
+  .risk span{font-size:10px;color:var(--muted);display:block;margin-top:3px}
+  .badge{font-size:9px;padding:2px 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+  .badge.high{color:var(--red);border-color:rgba(255,143,143,.35)}
+  .badge.medium{color:var(--amber);border-color:rgba(240,179,91,.35)}
+  .empty{color:var(--muted);font-size:12px;padding:30px 0;text-align:center}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="head"><h1>风险哨兵</h1><span id="count">扫描中…</span><a href="/dash">← 指挥中心</a></div>
+  <div id="list"></div>
+</main>
+<script type="module" src="/risks.js"></script>
+</body>
+</html>

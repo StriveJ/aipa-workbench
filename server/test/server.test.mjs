@@ -266,3 +266,13 @@ test('serves the task detail page', async () => {
     assert.equal(js.status, 200);
   });
 });
+
+test('serves the risk and debt review pages', async () => {
+  await withApp(async url => {
+    for (const path of ['/risk-sentinel', '/debt-review']) {
+      const page = await fetch(url + path);
+      assert.equal(page.status, 200);
+      assert.match(page.headers.get('content-type'), /text\/html/);
+    }
+  });
+});

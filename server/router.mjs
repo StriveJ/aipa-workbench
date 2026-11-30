@@ -9,6 +9,7 @@ import { validateDecision } from './decision.mjs';
 import { hasAccess, setSessionCookie, setupCode, tokenFromEnv } from './auth.mjs';
 import { loginOptions, registrationOptions, verifyLogin, verifyRegistration } from './passkey.mjs';
 import { agentAuthorized, claimNext, reportResult } from './agent.mjs';
+import { scanRisks } from './risks.mjs';
 
 export const LEDGER_ACTION = {
   dispatch: 'dispatched',
@@ -184,6 +185,9 @@ export function createRouter({ store, version, adapters = null, adapter = null, 
       if (req.method === 'GET' && url.pathname === '/version') {
         return json(res, 200, { version, protocol: '0.1' });
       }
+      if (req.method === 'GET' && url.pathname === '/risks') {
+        return json(res, 200, { risks: scanRisks({ store }) });
+      }
       if (req.method === 'GET' && url.pathname === '/agents') {
         const now = Date.now();
         const agents = store.listAgents().map(agent => ({
@@ -222,7 +226,7 @@ export function createRouter({ store, version, adapters = null, adapter = null, 
         const space = url.searchParams.get('space') || undefined;
         const entries = store.ledger();
         const items = new Map(store.list().map(entry => [entry.id, entry]));
-        const scoped = entries.filter(entry => (entry.action === 'debt-accrued' || entry.action === 'debt-repaid') && (!space || (items.get(entry.work_item_id)?.space || 'work') === space));
+        const scoped = entries.filter(entry => (entry.action === 'debt-accrued' || entry.action === 'debt-repaid') && (!space || (items.get(entry.work_item_id)?.space || entry.basis || 'work') === space));
         const accrued = scoped.filter(entry => entry.action === 'debt-accrued').length;
         const repaid = scoped.filter(entry => entry.action === 'debt-repaid').length;
         return json(res, 200, { accrued, repaid, outstanding: Math.max(0, accrued - repaid), cleared: accrued <= repaid, entries: scoped.slice(-50) });
@@ -230,14 +234,16 @@ export function createRouter({ store, version, adapters = null, adapter = null, 
       if (url.pathname === '/debt' && req.method === 'POST') {
         const body = await readBody(req);
         if (!['accrue', 'repay'].includes(body.action)) return json(res, 400, { error: 'action must be accrue|repay' });
-        if (!body.work_item_id) return json(res, 400, { error: 'work_item_id required' });
-        const debtItem = store.get(body.work_item_id);
-        if (!debtItem) return json(res, 404, { error: 'work item not found' });
+        let debtItem = null;
+        if (body.work_item_id) {
+          debtItem = store.get(body.work_item_id);
+          if (!debtItem) return json(res, 404, { error: 'work item not found' });
+        }
         const entry = store.appendLedger({
-          work_item_id: body.work_item_id,
+          work_item_id: debtItem ? debtItem.id : 'debt-log',
           actor: body.action === 'accrue' ? 'executor' : 'user',
           action: body.action === 'accrue' ? 'debt-accrued' : 'debt-repaid',
-          basis: debtItem.space || 'work',
+          basis: debtItem ? (debtItem.space || 'work') : (body.space === 'life' ? 'life' : 'work'),
           result: String(body.summary || '').slice(0, 300),
           version,
         });

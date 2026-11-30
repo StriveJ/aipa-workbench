@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>理解债 · AIPA 工作台</title>
+<link rel="stylesheet" href="/dash.css">
+<style>
+  .wrap{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+  .head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .head h1{font-size:20px;margin:0}
+  .head span{color:var(--muted);font-size:11px}
+  .head a{margin-left:auto;color:var(--green2);font-size:11px;text-decoration:none}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+  .kpi b{display:block;font-size:24px}
+  .kpi span{font-size:10px;color:var(--muted)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+  .card h3{margin:0 0 10px;font-size:12px;color:#b7cbbf}
+  .entry{display:flex;gap:8px;font-size:11px;margin-top:8px;color:#c6d8cd;align-items:baseline}
+  .entry .tag{flex:none}
+  .entry span{color:var(--muted);font-size:10px}
+  textarea{width:100%;min-height:64px;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:10px;font-family:inherit;font-size:12px}
+  .row{display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap}
+  .row select{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px;font-size:12px}
+  .row button{cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:9px;padding:8px 12px;font-size:12px}
+  .row button.primary{background:linear-gradient(135deg,var(--green),#2aa877);border:0;color:#04231a;font-weight:700}
+  .checklist{font-size:12px;line-height:1.9;color:#c6d8cd}
+  .timer{display:flex;align-items:center;gap:10px;margin-top:8px}
+  .timer b{font-size:22px;font-variant-numeric:tabular-nums}
+  .empty{color:var(--muted);font-size:11px}
+  .err{color:#ffb3b3;font-size:11px;margin-top:6px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="head"><h1>理解债</h1><span id="count">加载中…</span><a href="/dash">← 指挥中心</a></div>
+  <div class="kpis">
+    <div class="kpi"><b id="outstanding">-</b><span>未还</span></div>
+    <div class="kpi"><b id="accrued">-</b><span>累计记下</span></div>
+    <div class="kpi"><b id="repaid">-</b><span>已还</span></div>
+  </div>
+
+  <section class="card">
+    <h3>记一笔 / 还一笔</h3>
+    <textarea id="summary" placeholder="哪件事你还没真正理解？或这次补上了什么？"></textarea>
+    <div class="row">
+      <select id="space"><option value="work">work</option><option value="life">life</option></select>
+      <button class="primary" id="accrue">记下理解债</button>
+      <button id="repay">记一次偿还</button>
+    </div>
+    <div class="err" id="err"></div>
+  </section>
+
+  <section class="card">
+    <h3>周复盘（30 分钟）</h3>
+    <div class="checklist">
+      1. 这周有哪些"能跑但我说不清为什么"的东西？<br>
+      2. 哪一笔债其实可以删掉，而不是还？<br>
+      3. 下周只还一笔，选哪一笔？
+    </div>
+    <div class="timer"><b id="clock">30:00</b><button id="start">开始</button><button id="reset">重置</button></div>
+  </section>
+
+  <section class="card">
+    <h3>记录</h3>
+    <div id="entries"></div>
+  </section>
+</main>
+<script type="module" src="/debt.js"></script>
+</body>
+</html>

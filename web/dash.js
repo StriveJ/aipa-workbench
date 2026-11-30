@@ -243,6 +243,33 @@ async function load() {
     el.append(b, span);
     verify.append(el);
   }
+
+  let risks = [];
+  try {
+    const response = await fetch('/risks');
+    if (response.ok) risks = (await response.json()).risks || [];
+  } catch { /* the card stays empty if the scan fails */ }
+  $('risk-count').textContent = risks.length + ' 条';
+  const riskList = $('risk-list');
+  riskList.innerHTML = '';
+  if (!risks.length) empty(riskList, '五条规则都没响');
+  for (const risk of risks.slice(0, 4)) {
+    const el = document.createElement('div');
+    el.className = 'row';
+    el.addEventListener('click', () => location.href = '/task?id=' + risk.work_item_id);
+    const t = document.createElement('div');
+    t.className = 't';
+    const b = document.createElement('b');
+    b.textContent = risk.title;
+    const span = document.createElement('span');
+    span.textContent = risk.label + ' · ' + risk.detail;
+    t.append(b, span);
+    const tag = document.createElement('span');
+    tag.className = 'tag ' + (risk.severity === 'high' ? 'warn' : '');
+    tag.textContent = risk.rule;
+    el.append(t, tag);
+    riskList.append(el);
+  }
 }
 
 async function version() {
