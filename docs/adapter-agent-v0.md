@@ -64,7 +64,18 @@ node agent/worker.mjs
 
 ## 沙盘
 
-`data/agent.json` 里 `"sandbox": true`（或 `WB_AGENT_SANDBOX=1`）时，每个任务在 `git worktree add --detach` 出来的临时工作区里执行，主仓库完全不动；任务结束后 worktree 被删除，产物照常回传。要落地到主仓库，需要显式的合并/应用步骤（v0 未做）。
+`data/agent.json` 里 `"sandbox": true`（或 `WB_AGENT_SANDBOX=1`）时，每个任务在 `git worktree add --detach` 出来的临时工作区里执行，主仓库完全不动；任务结束后 worktree 被删除，产物照常回传。要落地到主仓库，需要显式的应用步骤。
+
+## 应用产物（落地）
+
+```powershell
+node agent/apply.mjs --id <任务 id> --check   # 只检查能不能干净应用
+node agent/apply.mjs --id <任务 id>          # 交互确认后应用
+node agent/apply.mjs --id <任务 id> --yes    # 不确认
+```
+
+流程：agent token 从云端取 `patch.diff` → `git apply --check` → 确认 → `git apply` → 台账写 `applied`。
+只上报了新文件、没有 `patch.diff` 的任务不能走这条路，需要手工处理文件产物。
 
 ## 安全
 
@@ -80,8 +91,9 @@ node agent/worker.mjs
 - 产物：`wb-20261130-eb30` 只上报任务新建的 `scoped-test.txt`，仓库里故意留的 `dirty-test.txt` 没被算进去；
 - 能力路由：`device` 任务 20 秒后仍是 `queued`，`code` 任务被 `DESKTOP-3FBEMTL` 领走并执行；
 - 沙盘：`wb-20261130-10bd` 在临时 worktree 里创建文件，产物回传，主仓库没有该文件，worktree 已清理；
+- 落地：`wb-20261130-4d22` 产出 `patch.diff`，`agent/apply.mjs --check` 通过后应用，README 多出一行，台账写 `applied`；
 - 自启：注册表 Run 项已写入，VBS 隐藏启动，`data/agent.log` 出现 `started`；
-- 42 个测试全过。
+- 43 个测试全过。
 
 ## 下一步
 

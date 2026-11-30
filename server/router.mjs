@@ -1,3 +1,5 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { basename, join } from 'node:path';
 import { newWorkItem, validateCreate } from './store.mjs';
 import { transition, TERMINAL } from './states.mjs';
 import { collectGitArtifacts, saveAgentArtifacts } from './artifacts.mjs';
@@ -77,6 +79,31 @@ export function createRouter({ store, version, adapters = null, adapter = null, 
             artifacts: savedArtifacts,
           });
           return json(res, result.status, result.error ? { error: result.error } : { item: result.item });
+        }
+        if (url.pathname === '/agent/item' && req.method === 'GET') {
+          const item = store.get(String(url.searchParams.get('id') || ''));
+          if (!item) return json(res, 404, { error: 'work item not found' });
+          return json(res, 200, { item });
+        }
+        if (url.pathname === '/agent/artifact' && req.method === 'GET') {
+          const id = String(url.searchParams.get('id') || '');
+          const name = basename(String(url.searchParams.get('name') || ''));
+          const path = join(artifactsDir, id, name);
+          if (!id || !name || !existsSync(path)) return json(res, 404, { error: 'artifact not found' });
+          return json(res, 200, { name, content: readFileSync(path, 'utf8') });
+        }
+        if (url.pathname === '/agent/applied' && req.method === 'POST') {
+          const body = await readBody(req);
+          const item = store.get(body.id);
+          if (!item) return json(res, 404, { error: 'work item not found' });
+          store.appendLedger({
+            work_item_id: item.id,
+            actor: 'executor',
+            action: 'applied',
+            result: (body.ok ? 'patch applied: ' : 'apply failed: ') + String(body.text || '').slice(0, 200),
+            version,
+          });
+          return json(res, 200, { ok: true });
         }
         return json(res, 404, { error: 'unknown agent endpoint' });
       }

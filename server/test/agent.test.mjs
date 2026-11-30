@@ -96,3 +96,26 @@ test('routing only claims tasks matching the agent capabilities', async () => {
     assert.equal(deviceAgent.body.item.capability, 'device');
   });
 });
+
+test('agent can read its artifact and record an apply', async () => {
+  await withApp(async url => {
+    const created = await post(url, '/work-items', task(), { 'content-type': 'application/json' });
+    const claimed = await get(url, '/agent/next');
+    const report = { id: created.body.id, execution_id: claimed.body.execution_id, status: 'done', steps: [], text: 'ok', artifacts: [{ type: 'diff', name: 'patch.diff', content: '+ applied\n' }] };
+    await post(url, '/agent/report', report);
+
+    const item = await get(url, '/agent/item?id=' + created.body.id);
+    assert.equal(item.status, 200);
+    assert.equal(item.body.item.id, created.body.id);
+
+    const artifact = await get(url, '/agent/artifact?id=' + created.body.id + '&name=patch.diff');
+    assert.equal(artifact.status, 200);
+    assert.equal(artifact.body.content, '+ applied\n');
+
+    const applied = await post(url, '/agent/applied', { id: created.body.id, ok: true, text: 'patch.diff' });
+    assert.equal(applied.status, 200);
+
+    const detail = await get(url, '/work-items/' + created.body.id, {});
+    assert.ok(detail.body.ledger.some(entry => entry.action === 'applied'));
+  });
+});
