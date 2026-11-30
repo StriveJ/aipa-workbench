@@ -6,6 +6,7 @@ import { serveStatic } from './static.mjs';
 import { validateDecision } from './decision.mjs';
 import { hasAccess, setSessionCookie, setupCode, tokenFromEnv } from './auth.mjs';
 import { loginOptions, registrationOptions, verifyLogin, verifyRegistration } from './passkey.mjs';
+import { agentAuthorized, claimNext, reportResult } from './agent.mjs';
 
 export const LEDGER_ACTION = {
   dispatch: 'dispatched',
@@ -51,6 +52,32 @@ export function createRouter({ store, version, adapters = null, adapter = null, 
     const parts = url.pathname.split('/').filter(Boolean);
     try {
       if (staticHandler(req, res)) return;
+
+      if (url.pathname.startsWith('/agent/')) {
+        if (!agentAuthorized(req)) return json(res, 401, { error: 'invalid agent token' });
+        if (url.pathname === '/agent/ping' && req.method === 'GET') {
+          return json(res, 200, { ok: true, version });
+        }
+        if (url.pathname === '/agent/next' && req.method === 'GET') {
+          const claimed = claimNext({ store, version, transition, device: String(req.headers['x-agent-device'] || 'home-agent') });
+          if (!claimed) return json(res, 204, {});
+          return json(res, 200, { item: claimed.item, execution_id: claimed.execution_id });
+        }
+        if (url.pathname === '/agent/report' && req.method === 'POST') {
+          const body = await readBody(req);
+          const result = reportResult({
+            store, version,
+            id: body.id,
+            executionId: body.execution_id,
+            status: body.status === 'done' ? 'done' : 'failed',
+            steps: body.steps,
+            text: body.text,
+            artifacts: body.artifacts,
+          });
+          return json(res, result.status, result.error ? { error: result.error } : { item: result.item });
+        }
+        return json(res, 404, { error: 'unknown agent endpoint' });
+      }
 
       if (url.pathname === '/auth') {
         const token = tokenFromEnv();
