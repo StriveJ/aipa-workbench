@@ -59,7 +59,8 @@ export function createRouter({ store, version, adapters = null, adapter = null, 
           return json(res, 200, { ok: true, version });
         }
         if (url.pathname === '/agent/next' && req.method === 'GET') {
-          const claimed = claimNext({ store, version, transition, device: String(req.headers['x-agent-device'] || 'home-agent') });
+          const capabilities = String(req.headers['x-agent-capabilities'] || '').split(',').map(value => value.trim()).filter(Boolean);
+          const claimed = claimNext({ store, version, transition, device: String(req.headers['x-agent-device'] || 'home-agent'), capabilities });
           if (!claimed) return json(res, 204, {});
           return json(res, 200, { item: claimed.item, execution_id: claimed.execution_id });
         }

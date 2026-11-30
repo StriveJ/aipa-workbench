@@ -85,3 +85,14 @@ test('a failed report blocks the task', async () => {
     assert.equal(reported.body.item.state, 'blocked');
   });
 });
+
+test('routing only claims tasks matching the agent capabilities', async () => {
+  await withApp(async url => {
+    await post(url, '/work-items', { ...task(), title: '????', capability: 'device' }, { 'content-type': 'application/json' });
+    const codeAgent = await get(url, '/agent/next', { 'x-agent-token': 'agent-secret', 'x-agent-capabilities': 'code' });
+    assert.equal(codeAgent.status, 204);
+    const deviceAgent = await get(url, '/agent/next', { 'x-agent-token': 'agent-secret', 'x-agent-capabilities': 'device,doc' });
+    assert.equal(deviceAgent.status, 200);
+    assert.equal(deviceAgent.body.item.capability, 'device');
+  });
+});

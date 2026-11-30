@@ -21,6 +21,9 @@ const token = process.env.WB_AGENT_TOKEN || config.token || '';
 const device = process.env.WB_AGENT_ID || config.device || hostname();
 const cwd = process.env.WB_AGENT_CWD || config.cwd || process.cwd();
 const pollMs = Number(process.env.WB_AGENT_POLL_MS || config.pollMs || 10_000);
+const capabilities = (Array.isArray(config.capabilities) ? config.capabilities : String(process.env.WB_AGENT_CAPABILITIES || config.capabilities || 'code').split(','))
+  .map(value => value.trim())
+  .filter(Boolean);
 const logFile = join(process.cwd(), 'data', 'agent.log');
 
 if (!token) {
@@ -96,7 +99,7 @@ function collectArtifacts(snapshot) {
 const adapter = createDshAdapter({ cwd });
 let running = true;
 
-const headers = { 'x-agent-token': token, 'x-agent-device': device, 'content-type': 'application/json' };
+const headers = { 'x-agent-token': token, 'x-agent-device': device, 'x-agent-capabilities': capabilities.join(','), 'content-type': 'application/json' };
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 function promptFor(item) {

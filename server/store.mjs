@@ -51,7 +51,8 @@ export class Store {
       (!filter.state || item.state === filter.state) &&
       (!filter.project || item.project === filter.project) &&
       (!filter.phase || item.phase === filter.phase) &&
-      (!filter.space || item.space === filter.space));
+      (!filter.space || item.space === filter.space) &&
+      (!filter.capability || item.capability === filter.capability));
   }
 
   update(item) {
@@ -112,6 +113,7 @@ export function newWorkItem(input, version) {
     request: String(input.request || '').trim(),
     space: input.space === 'life' ? 'life' : 'work',
     challenge_level: input.challenge_level || 'radical',
+    capability: input.capability || 'code',
     decision: null,
     acceptance: input.acceptance,
     gate: input.gate,
@@ -136,6 +138,7 @@ export function validateCreate(input) {
   for (const key of ['title', 'project', 'request']) if (!input[key] || !String(input[key]).trim()) problems.push(key + ' required');
   if (!['L0', 'L1', 'L2', 'L3'].includes(input.gate)) problems.push('gate must be L0..L3');
   if (input.space && !['work', 'life'].includes(input.space)) problems.push('space must be work|life');
+  if (input.capability && !['code', 'device', 'doc', 'browser'].includes(input.capability)) problems.push('capability must be code|device|doc|browser');
   if (input.challenge_level && !['gentle', 'direct', 'radical'].includes(input.challenge_level)) problems.push('challenge_level must be gentle|direct|radical');
   if (!Array.isArray(input.acceptance) || input.acceptance.length === 0) problems.push('acceptance requires at least one item');
   if (Array.isArray(input.acceptance)) {

@@ -18,8 +18,10 @@ export function promptFor(item) {
   return ['你在执行工作台派发的一个任务。只做任务要求的事，完成后用一句话总结。', '任务：' + item.title, '原始请求：' + item.request, '验收标准：', acceptance].join('\n');
 }
 
-export function claimNext({ store, version, transition, device = 'home-agent' }) {
-  const queued = store.list({ state: 'queued' }).sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
+export function claimNext({ store, version, transition, device = 'home-agent', capabilities = [] }) {
+  const queued = store.list({ state: 'queued' })
+    .filter(item => !capabilities.length || capabilities.includes(item.capability || 'code'))
+    .sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
   const item = queued[0];
   if (!item) return null;
   transition(item, 'dispatch', { role: 'workbench' });
