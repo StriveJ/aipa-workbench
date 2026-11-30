@@ -24,6 +24,11 @@ CREATE TABLE IF NOT EXISTS passkeys (
   data TEXT NOT NULL,
   created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS agents (
+  id TEXT PRIMARY KEY,
+  data TEXT NOT NULL,
+  last_seen TEXT NOT NULL
+);
 CREATE INDEX IF NOT EXISTS ledger_item ON ledger(work_item_id, at);
 `;
 
@@ -98,6 +103,18 @@ export class Store {
   getPasskey(id) {
     const row = this.db.prepare('SELECT data FROM passkeys WHERE id = ?').get(id);
     return row ? JSON.parse(row.data) : null;
+  }
+
+  putAgent(agent) {
+    const now = new Date().toISOString();
+    this.db.prepare('INSERT OR REPLACE INTO agents (id, data, last_seen) VALUES (?, ?, ?)')
+      .run(agent.id, JSON.stringify(agent), now);
+    return agent;
+  }
+
+  listAgents() {
+    return this.db.prepare('SELECT data, last_seen FROM agents ORDER BY last_seen DESC').all()
+      .map(row => ({ ...JSON.parse(row.data), last_seen: row.last_seen }));
   }
 
   close() { this.db.close(); }

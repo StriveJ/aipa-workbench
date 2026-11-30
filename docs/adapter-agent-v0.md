@@ -66,6 +66,16 @@ node agent/worker.mjs
 
 `data/agent.json` 里 `"sandbox": true`（或 `WB_AGENT_SANDBOX=1`）时，每个任务在 `git worktree add --detach` 出来的临时工作区里执行，主仓库完全不动；任务结束后 worktree 被删除，产物照常回传。要落地到主仓库，需要显式的应用步骤。
 
+## 在线状态
+
+agent 启动、领任务、收工和空闲轮询时都会 `POST /agent/heartbeat`（30 秒节流），上报设备名、能力、当前任务和是否沙盘。云端存 `agents` 表；`GET /agents` 返回：
+
+- `online`：90 秒内有心跳；
+- `load`：该设备当前 `running` 的任务数；
+- `capabilities`、`current_task`、`last_seen`。
+
+指挥中心的执行器卡片读这个接口，离线显示最后在线时间。
+
 ## 应用产物（落地）
 
 ```powershell

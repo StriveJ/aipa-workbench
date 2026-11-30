@@ -119,3 +119,16 @@ test('agent can read its artifact and record an apply', async () => {
     assert.ok(detail.body.ledger.some(entry => entry.action === 'applied'));
   });
 });
+
+test('heartbeat registers an online agent with capabilities', async () => {
+  await withApp(async url => {
+    const beat = await post(url, '/agent/heartbeat', { device: 'DESK-A', capabilities: ['code', 'doc'], current_task: null });
+    assert.equal(beat.status, 200);
+    const agents = await get(url, '/agents', {});
+    assert.equal(agents.status, 200);
+    const agent = agents.body.agents.find(entry => entry.id === 'DESK-A');
+    assert.ok(agent);
+    assert.equal(agent.online, true);
+    assert.deepEqual(agent.capabilities, ['code', 'doc']);
+  });
+});

@@ -85,28 +85,55 @@ async function load() {
 
   const exec = $('exec-list');
   exec.innerHTML = '';
-  const kinds = new Map();
-  for (const item of items) {
-    const kind = item.executor?.kind || '未派单';
-    if (!kinds.has(kind)) kinds.set(kind, []);
-    kinds.get(kind).push(item);
-  }
-  if (!kinds.size) empty(exec, '还没有执行器记录');
-  for (const [kind, list] of kinds) {
-    const el = document.createElement('div');
-    el.className = 'node';
-    const avatar = document.createElement('div');
-    avatar.className = 'avatar';
-    avatar.textContent = kind.slice(0, 2).toUpperCase();
-    const info = document.createElement('div');
-    info.className = 'info';
-    const b = document.createElement('b');
-    b.textContent = kind === '未派单' ? '未派单任务' : kind;
-    const span = document.createElement('span');
-    span.textContent = list.length + ' 个任务 · ' + list.filter(item => ACTIVE.has(item.state)).length + ' 进行中';
-    info.append(b, span);
-    el.append(avatar, info);
-    exec.append(el);
+  let agents = [];
+  try {
+    const response = await fetch('/agents');
+    if (response.ok) agents = (await response.json()).agents || [];
+  } catch { /* fall back to task grouping */ }
+  if (agents.length) {
+    for (const agent of agents) {
+      const el = document.createElement('div');
+      el.className = 'node';
+      const avatar = document.createElement('div');
+      avatar.className = 'avatar';
+      avatar.textContent = 'AG';
+      const info = document.createElement('div');
+      info.className = 'info';
+      const b = document.createElement('b');
+      b.textContent = agent.id;
+      const span = document.createElement('span');
+      span.textContent = (agent.capabilities || []).join('/') + ' · ' + (agent.online ? (agent.current_task ? '执行 ' + agent.current_task : '空闲') : '离线 ' + rel(agent.last_seen));
+      info.append(b, span);
+      const tag = document.createElement('span');
+      tag.className = 'tag ' + (agent.online ? 'run' : 'warn');
+      tag.textContent = agent.online ? '在线' : '离线';
+      el.append(avatar, info, tag);
+      exec.append(el);
+    }
+  } else {
+    const kinds = new Map();
+    for (const item of items) {
+      const kind = item.executor?.kind || '未派单';
+      if (!kinds.has(kind)) kinds.set(kind, []);
+      kinds.get(kind).push(item);
+    }
+    if (!kinds.size) empty(exec, '还没有执行器记录');
+    for (const [kind, list] of kinds) {
+      const el = document.createElement('div');
+      el.className = 'node';
+      const avatar = document.createElement('div');
+      avatar.className = 'avatar';
+      avatar.textContent = kind.slice(0, 2).toUpperCase();
+      const info = document.createElement('div');
+      info.className = 'info';
+      const b = document.createElement('b');
+      b.textContent = kind === '未派单' ? '未派单任务' : kind;
+      const span = document.createElement('span');
+      span.textContent = list.length + ' 个任务 · ' + list.filter(item => ACTIVE.has(item.state)).length + ' 进行中';
+      info.append(b, span);
+      el.append(avatar, info);
+      exec.append(el);
+    }
   }
 
   const projects = new Map();

@@ -80,6 +80,17 @@ export function createRouter({ store, version, adapters = null, adapter = null, 
           });
           return json(res, result.status, result.error ? { error: result.error } : { item: result.item });
         }
+        if (url.pathname === '/agent/heartbeat' && req.method === 'POST') {
+          const body = await readBody(req);
+          const device = String(body.device || req.headers['x-agent-device'] || 'home-agent');
+          const agent = store.putAgent({
+            id: device,
+            capabilities: Array.isArray(body.capabilities) ? body.capabilities : [],
+            current_task: body.current_task || null,
+            sandbox: Boolean(body.sandbox),
+          });
+          return json(res, 200, { ok: true, agent });
+        }
         if (url.pathname === '/agent/item' && req.method === 'GET') {
           const item = store.get(String(url.searchParams.get('id') || ''));
           if (!item) return json(res, 404, { error: 'work item not found' });
@@ -162,6 +173,15 @@ export function createRouter({ store, version, adapters = null, adapter = null, 
       }
       if (req.method === 'GET' && url.pathname === '/version') {
         return json(res, 200, { version, protocol: '0.1' });
+      }
+      if (req.method === 'GET' && url.pathname === '/agents') {
+        const now = Date.now();
+        const agents = store.listAgents().map(agent => ({
+          ...agent,
+          online: now - new Date(agent.last_seen).getTime() < 90_000,
+          load: store.list({}).filter(item => item.state === 'running' && item.executor?.ref === agent.id).length,
+        }));
+        return json(res, 200, { agents });
       }
       if (req.method === 'GET' && url.pathname === '/work-items') {
         const items = store.list({

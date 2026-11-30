@@ -112,6 +112,19 @@ let running = true;
 
 const headers = { 'x-agent-token': token, 'x-agent-device': device, 'x-agent-capabilities': capabilities.join(','), 'content-type': 'application/json' };
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+let lastBeat = 0;
+
+async function beat(currentTask = null, force = false) {
+  if (!force && Date.now() - lastBeat < 30_000) return;
+  lastBeat = Date.now();
+  try {
+    await fetch(cloud + '/agent/heartbeat', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ device, capabilities, current_task: currentTask, sandbox: process.env.WB_AGENT_SANDBOX === '1' || config.sandbox === true }),
+    });
+  } catch { /* the next loop retries */ }
+}
 
 function promptFor(item) {
   const acceptance = (item.acceptance || []).map(entry => '- ' + entry.text + ' (' + entry.verify + ')').join('\n');
@@ -131,6 +144,7 @@ async function cycle() {
   if (!response.ok) throw new Error('claim failed: ' + response.status);
   const { item, execution_id: executionId } = await response.json();
   log('claimed', { id: item.id, title: item.title });
+  await beat(item.id, true);
   const workspace = prepareWorkspace();
   try {
     const snapshot = createSnapshot(workspace.cwd);
@@ -144,15 +158,20 @@ async function cycle() {
     log('failed', { id: item.id, error: error.message, sandbox: workspace.sandbox });
   } finally {
     workspace.cleanup();
+    await beat(null, true);
   }
   return true;
 }
 
 log('started', { cloud, device, cwd });
+await beat(null, true);
 while (running) {
   try {
     const didWork = await cycle();
-    if (!didWork) await sleep(pollMs);
+    if (!didWork) {
+      await beat(null);
+      await sleep(pollMs);
+    }
   } catch (error) {
     log('error', { error: error.message });
     await sleep(pollMs);
