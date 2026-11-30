@@ -279,5 +279,50 @@ async function version() {
   } catch { /* badge stays empty */ }
 }
 
+const compose = $('compose');
+const composeText = $('compose-text');
+const composeError = $('compose-err');
+
+function openCompose() {
+  compose.hidden = false;
+  composeText.focus();
+}
+function closeCompose() {
+  compose.hidden = true;
+  composeError.textContent = '';
+}
+$('compose-open').addEventListener('click', openCompose);
+$('compose-close').addEventListener('click', closeCompose);
+$('compose-cancel').addEventListener('click', closeCompose);
+compose.addEventListener('click', event => { if (event.target === compose) closeCompose(); });
+
+$('compose-create').addEventListener('click', async () => {
+  const request = composeText.value.trim();
+  if (!request) { composeError.textContent = '先写一句要做什么'; return; }
+  const acceptance = $('compose-acceptance').value.trim() || '由我在任务详情里确认';
+  const title = request.split('\n')[0].slice(0, 48);
+  const button = $('compose-create');
+  button.disabled = true;
+  composeError.textContent = '';
+  try {
+    const response = await fetch('/work-items', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        title, request,
+        project: $('compose-project').value.trim() || 'aipa-workbench',
+        gate: $('compose-gate').value,
+        phase: 'build', capability: 'code', space: 'work',
+        acceptance: [{ id: 'a1', text: acceptance, verify: 'manual' }],
+      }),
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.error || response.status);
+    location.href = '/task?id=' + body.id;
+  } catch (error) {
+    composeError.textContent = error.message;
+    button.disabled = false;
+  }
+});
+
 await version();
 await load().catch(error => { $('sub').textContent = '加载失败：' + error.message; });

@@ -12,7 +12,7 @@
     <div class="brand"><div class="logo">A</div><div><b>AIPA</b><small>指挥中心</small></div></div>
     <nav class="nav">
       <button class="active">总览</button>
-      <button onclick="location.href='/'">任务</button>
+      <button onclick="location.href='/legacy'">任务</button>
       <button onclick="location.href='/inbox'">决策</button>
       <button onclick="location.href='/risk-sentinel'">风险</button>
       <button onclick="location.href='/debt-review'">理解债</button>
@@ -28,7 +28,7 @@
       <div class="actions">
         <span class="ver" id="version"></span>
         <button class="btn" onclick="location.reload()">刷新</button>
-        <button class="btn primary" onclick="location.href='/'">＋ 派单</button>
+        <button class="btn primary" id="compose-open">＋ 派单</button>
       </div>
     </div>
 
@@ -87,6 +87,28 @@
       </section>
     </div>
   </main>
+</div>
+<div class="modal" id="compose" hidden>
+  <div class="sheet">
+    <div class="sheet-head"><b>派个活</b><button class="x" id="compose-close">×</button></div>
+    <textarea id="compose-text" placeholder="一句话说清楚要做什么，越具体越好。例：给任务详情加一个复制任务 ID 的按钮"></textarea>
+    <div class="compose-row">
+      <select id="compose-gate">
+        <option value="L1">L1 · 本地写</option>
+        <option value="L2">L2 · 不可逆/对外</option>
+      </select>
+      <input id="compose-project" value="aipa-workbench" placeholder="项目">
+    </div>
+    <details class="compose-more">
+      <summary>验收标准（默认：由我在任务页确认）</summary>
+      <textarea id="compose-acceptance" placeholder="可选，例如：npm test 通过"></textarea>
+    </details>
+    <div class="sheet-actions">
+      <button id="compose-cancel">取消</button>
+      <button class="primary" id="compose-create">派出去</button>
+    </div>
+    <div class="err" id="compose-err"></div>
+  </div>
 </div>
 <script type="module" src="/dash.js"></script>
 </body>

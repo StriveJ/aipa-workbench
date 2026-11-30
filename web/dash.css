@@ -67,5 +67,22 @@ h1{font-size:21px;margin:0}
 .node .avatar{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:9px;font-weight:800;background:#1d2c24;color:var(--green2)}
 .node .info{flex:1;font-size:11px}
 .node .info span{display:block;color:var(--muted);font-size:10px}
-@media(max-width:1080px){.app{grid-template-columns:60px minmax(0,1fr)}.brand b,.brand small,.nav button{font-size:0}.nav button{padding:12px}.hero{grid-column:span 12}.approval,.exec{grid-column:span 6}.projects,.feed,.stats,.ledger,.verify,.rules{grid-column:span 12}}
-@media(max-width:720px){.app{grid-template-columns:1fr}.rail{position:fixed;bottom:0;left:0;right:0;height:56px;flex-direction:row;z-index:20;background:rgba(10,16,13,.96);border-top:1px solid var(--line);padding:6px}.brand,.spacer,.foot{display:none}.nav{flex-direction:row}.hero,.approval,.exec,.projects,.feed,.stats,.ledger,.verify,.rules{grid-column:span 12}main{padding:14px 12px 76px}.topbar{flex-wrap:wrap}.sub{font-size:10px}}
+@media(max-width:1080px){.app{grid-template-columns:60px minmax(0,1fr)}.brand b,.brand small,.nav button{font-size:0}.nav button{padding:12px}.hero{grid-column:span 12}.approval,.exec{grid-column:span 6}.projects,.feed,.stats,.ledger,.verify,.rules,.risks{grid-column:span 12}}
+@media(max-width:720px){.app{grid-template-columns:1fr}.rail{position:fixed;bottom:0;left:0;right:0;height:56px;flex-direction:row;z-index:20;background:rgba(10,16,13,.96);border-top:1px solid var(--line);padding:6px}.brand,.spacer,.foot{display:none}.nav{flex-direction:row}.hero,.approval,.exec,.projects,.feed,.stats,.ledger,.verify,.rules,.risks{grid-column:span 12}main{padding:14px 12px 76px}.topbar{flex-wrap:wrap}.sub{font-size:10px}}
+.modal{position:fixed;inset:0;background:rgba(3,8,6,.72);backdrop-filter:blur(6px);z-index:50;display:grid;place-items:center;padding:18px}
+.modal[hidden]{display:none}
+.sheet{width:min(520px,100%);background:linear-gradient(180deg,#142019,#0d1511);border:1px solid rgba(140,190,160,.22);border-radius:18px;padding:16px}
+.sheet-head{display:flex;align-items:center;margin-bottom:10px}
+.sheet-head b{font-size:14px}
+.sheet-head .x{margin-left:auto;all:unset;cursor:pointer;color:var(--muted);font-size:20px;padding:0 4px}
+.sheet textarea{width:100%;min-height:110px;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:11px;font-family:inherit;font-size:13px;line-height:1.6;resize:vertical}
+.sheet textarea:focus{outline:1px solid rgba(61,220,151,.4)}
+.compose-row{display:flex;gap:8px;margin-top:8px}
+.compose-row select,.compose-row input{background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:9px;font-size:12px}
+.compose-row input{flex:1}
+.compose-more{margin-top:10px;font-size:11px;color:var(--muted)}
+.compose-more summary{cursor:pointer}
+.compose-more textarea{min-height:56px;margin-top:8px;font-size:12px}
+.sheet-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.sheet-actions button{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:10px;padding:9px 16px;font-size:12px;cursor:pointer}
+.sheet-actions button.primary{background:linear-gradient(135deg,var(--green),#2aa877);border:0;color:#04231a;font-weight:700}

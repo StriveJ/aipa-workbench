@@ -14,7 +14,8 @@ export function serveStatic({ webDir }) {
   return function tryServe(req, res) {
     if (req.method !== 'GET') return false;
     const url = new URL(req.url, 'http://localhost');
-    const path = url.pathname === '/' ? '/index.html'
+    const path = url.pathname === '/' ? '/dash.html'
+      : url.pathname === '/legacy' ? '/index.html'
       : url.pathname === '/decide' ? '/decide.html'
       : url.pathname === '/login' ? '/login.html'
       : url.pathname === '/setup' ? '/setup.html'
