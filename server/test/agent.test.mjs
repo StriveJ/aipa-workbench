@@ -151,3 +151,25 @@ test('passing command checks move the task to awaiting-close, failing ones stay 
   });
 });
 
+
+test('apply requests are queued for the agent and cleared after applying', async () => {
+  await withApp(async url => {
+    const created = await post(url, '/work-items', task(), { 'content-type': 'application/json' });
+    const claimed = await get(url, '/agent/next');
+    await post(url, '/agent/report', { id: created.body.id, execution_id: claimed.body.execution_id, status: 'done', steps: [], text: 'ok', artifacts: [{ type: 'diff', name: 'patch.diff', content: '+ one\n' }] });
+
+    const requested = await post(url, '/work-items/' + created.body.id + '/apply', {}, { 'content-type': 'application/json' });
+    assert.equal(requested.status, 202);
+    assert.equal(requested.body.item.apply_requested, true);
+
+    const commands = await get(url, '/agent/commands');
+    assert.equal(commands.status, 200);
+    assert.ok(commands.body.commands.some(command => command.id === created.body.id));
+
+    await post(url, '/agent/applied', { id: created.body.id, ok: true, text: 'patch.diff' });
+    const detail = await get(url, '/work-items/' + created.body.id, {});
+    assert.equal(detail.body.item.apply_requested, false);
+    assert.ok(detail.body.ledger.some(entry => entry.action === 'apply-requested'));
+    assert.ok(detail.body.ledger.some(entry => entry.action === 'applied'));
+  });
+});

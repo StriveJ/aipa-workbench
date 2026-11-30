@@ -131,6 +131,7 @@ export function newWorkItem(input, version) {
     space: input.space === 'life' ? 'life' : 'work',
     challenge_level: input.challenge_level || 'radical',
     capability: input.capability || 'code',
+    apply_requested: false,
     decision: null,
     acceptance: input.acceptance,
     gate: input.gate,

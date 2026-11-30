@@ -110,6 +110,8 @@ node agent/apply.mjs --id <任务 id> --yes    # 不确认
 流程：agent token 从云端取 `patch.diff` → `git apply --check` → 确认 → `git apply` → 台账写 `applied`。
 只上报了新文件、没有 `patch.diff` 的任务不能走这条路，需要手工处理文件产物。
 
+也可以从任务页点「应用产物」：云端记 `apply_requested` 和 `apply-requested` 台账，家里 agent 每轮拉 `/agent/commands`，检查并应用后回写 `applied`，同时清掉请求。界面上不会出现"已应用但没记"的状态。
+
 ## 安全
 
 - agent token 与用户 Passkey 完全分离；泄露只影响领取/上报，不能读用户 API；
@@ -125,10 +127,11 @@ node agent/apply.mjs --id <任务 id> --yes    # 不确认
 - 能力路由：`device` 任务 20 秒后仍是 `queued`，`code` 任务被 `DESKTOP-3FBEMTL` 领走并执行；
 - 沙盘：`wb-20261130-10bd` 在临时 worktree 里创建文件，产物回传，主仓库没有该文件，worktree 已清理；
 - 落地：`wb-20261130-4d22` 产出 `patch.diff`，`agent/apply.mjs --check` 通过后应用，README 多出一行，台账写 `applied`；
+- 界面应用：同一任务从任务页请求应用，agent 轮询 `/agent/commands` 后自动应用，台账 `apply-requested` → `applied`，请求自动清除；
 - 验收：`wb-20261130-3cea` 命令检查通过 → `awaiting-close`；`wb-20261130-fbdb` 命令失败 → 留在 `verifying`，失败输出已记录；
 - 收尾：在任务页点「完成」后 `done`，台账写 `closed: awaiting-close -> done`；
 - 自启：注册表 Run 项已写入，VBS 隐藏启动，`data/agent.log` 出现 `started`；
-- 46 个测试全过。
+- 47 个测试全过。
 
 ## 下一步
 

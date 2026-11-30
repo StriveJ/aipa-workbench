@@ -157,6 +157,32 @@ async function report(body) {
   return data;
 }
 
+async function processCommands() {
+  const response = await fetch(cloud + '/agent/commands', { headers });
+  if (!response.ok) return;
+  const commands = (await response.json()).commands || [];
+  for (const command of commands) {
+    const download = await fetch(cloud + '/agent/artifact?id=' + encodeURIComponent(command.id) + '&name=patch.diff', { headers });
+    let ok = false;
+    let text = 'download failed: ' + download.status;
+    if (download.ok) {
+      const patch = (await download.json()).content;
+      const check = spawnSync('git', ['-C', cwd, 'apply', '--check', '-'], { input: patch, encoding: 'utf8' });
+      if (check.status === 0) {
+        const apply = spawnSync('git', ['-C', cwd, 'apply', '-'], { input: patch, encoding: 'utf8' });
+        ok = apply.status === 0;
+        text = ok ? 'patch applied to ' + cwd : 'apply failed: ' + String(apply.stderr || '').slice(0, 200);
+      } else {
+        text = 'check failed: ' + String(check.stderr || '').slice(0, 200);
+      }
+    }
+    await fetch(cloud + '/agent/applied', {
+      method: 'POST', headers, body: JSON.stringify({ id: command.id, ok, text }),
+    }).catch(() => {});
+    log('apply-command', { id: command.id, ok, text: text.slice(0, 120) });
+  }
+}
+
 async function cycle() {
   const response = await fetch(cloud + '/agent/next', { headers });
   if (response.status === 204) return false;
@@ -187,6 +213,7 @@ log('started', { cloud, device, cwd });
 await beat(null, true);
 while (running) {
   try {
+    await processCommands();
     const didWork = await cycle();
     if (!didWork) {
       await beat(null);

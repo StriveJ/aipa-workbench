@@ -85,6 +85,16 @@ async function load() {
   }
   if (['running', 'queued', 'blocked'].includes(item.state)) actions.append(actionButton('取消任务', 'cancel', 'danger'));
 
+  const hasPatch = (item.artifacts || []).some(artifact => String(artifact.path || '').endsWith('patch.diff'));
+  if (hasPatch && ['verifying', 'awaiting-close'].includes(item.state)) {
+    if (item.apply_requested) {
+      $('banner').hidden = false;
+      $('banner').textContent = '已请求应用产物，等待家里 agent 执行；完成后台账会出现 applied。';
+    } else {
+      actions.append(actionButton('应用产物', 'apply'));
+    }
+  }
+
   const detail = $('detail');
   detail.innerHTML = '';
 

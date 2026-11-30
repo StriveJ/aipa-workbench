@@ -81,6 +81,12 @@ export function createRouter({ store, version, adapters = null, adapter = null, 
           });
           return json(res, result.status, result.error ? { error: result.error } : { item: result.item });
         }
+        if (url.pathname === '/agent/commands' && req.method === 'GET') {
+          const commands = store.list({})
+            .filter(item => item.apply_requested && (item.artifacts || []).some(artifact => String(artifact.path || '').endsWith('patch.diff')))
+            .map(item => ({ id: item.id, name: 'patch.diff', requested_at: item.updated_at }));
+          return json(res, 200, { commands });
+        }
         if (url.pathname === '/agent/heartbeat' && req.method === 'POST') {
           const body = await readBody(req);
           const device = String(body.device || req.headers['x-agent-device'] || 'home-agent');
@@ -108,6 +114,9 @@ export function createRouter({ store, version, adapters = null, adapter = null, 
           const body = await readBody(req);
           const item = store.get(body.id);
           if (!item) return json(res, 404, { error: 'work item not found' });
+          item.apply_requested = false;
+          item.updated_at = new Date().toISOString();
+          store.update(item);
           store.appendLedger({
             work_item_id: item.id,
             actor: 'executor',
@@ -247,6 +256,15 @@ export function createRouter({ store, version, adapters = null, adapter = null, 
           if (!existsSync(path)) return json(res, 404, { error: 'artifact not found' });
           res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' });
           return res.end(readFileSync(path));
+        }
+        if (req.method === 'POST' && parts[2] === 'apply') {
+          const hasPatch = (item.artifacts || []).some(artifact => String(artifact.path || '').endsWith('patch.diff'));
+          if (!hasPatch) return json(res, 409, { error: 'this task has no patch.diff artifact' });
+          item.apply_requested = true;
+          item.updated_at = new Date().toISOString();
+          store.update(item);
+          store.appendLedger({ work_item_id: id, actor: 'user', action: 'apply-requested', result: 'waiting for home agent', version });
+          return json(res, 202, { item });
         }
         if (req.method === 'POST' && parts[2] === 'request-approval') {
           const body = await readBody(req);
