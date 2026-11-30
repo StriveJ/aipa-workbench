@@ -2,7 +2,7 @@
 // reports the step stream plus the workspace diff back. Outbound HTTPS only; no inbound port.
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { appendFileSync, mkdirSync, readFileSync, statSync, unlinkSync } from 'node:fs';
+import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, statSync, unlinkSync } from 'node:fs';
 import { hostname, tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { createDshAdapter } from '../adapters/dsh/client.mjs';
@@ -40,21 +40,9 @@ function log(event, extra = {}) {
   } catch { /* logging must never stop execution */ }
 }
 
-function git(args) {
-  try {
-    return execFileSync('git', ['-C', cwd, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 20_000 });
-  } catch {
-    return '';
-  }
-}
-
-function gitWithEnv(args, env) {
-  return execFileSync('git', ['-C', cwd, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 30_000, env });
-}
-
 // Snapshot the tracked state without touching the real index or working tree, so the diff can be
 // scoped to this task instead of the whole repository.
-function createSnapshot() {
+function createSnapshot(dir = cwd) {
   const index = join(tmpdir(), 'wb-snap-' + randomUUID() + '.index');
   const env = {
     ...process.env,
@@ -63,11 +51,11 @@ function createSnapshot() {
     GIT_COMMITTER_NAME: 'AIPA Agent', GIT_COMMITTER_EMAIL: 'agent@local',
   };
   try {
-    gitWithEnv(['read-tree', 'HEAD'], env);
-    gitWithEnv(['add', '-u'], env);
-    const tree = gitWithEnv(['write-tree'], env).trim();
-    const commit = gitWithEnv(['commit-tree', tree, '-p', 'HEAD', '-m', 'task snapshot'], env).trim();
-    const status = git(['status', '--porcelain']);
+    execFileSync('git', ['-C', dir, 'read-tree', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], env });
+    execFileSync('git', ['-C', dir, 'add', '-u'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], env });
+    const tree = execFileSync('git', ['-C', dir, 'write-tree'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], env }).trim();
+    const commit = execFileSync('git', ['-C', dir, 'commit-tree', tree, '-p', 'HEAD', '-m', 'task snapshot'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], env }).trim();
+    const status = execFileSync('git', ['-C', dir, 'status', '--porcelain'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
     const untracked = new Set(status.split('\n').filter(line => line.startsWith('?? ')).map(line => line.slice(3).trim()));
     return { commit, untracked };
   } finally {
@@ -75,11 +63,18 @@ function createSnapshot() {
   }
 }
 
-function collectArtifacts(snapshot) {
+function collectArtifacts(snapshot, dir = cwd) {
   if (!snapshot) return [];
-  const diff = git(['diff', '--no-color', snapshot.commit]);
-  const nameStatus = git(['diff', '--name-status', snapshot.commit]);
-  const status = git(['status', '--porcelain']);
+  const run = args => {
+    try {
+      return execFileSync('git', ['-C', dir, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 20_000 });
+    } catch {
+      return '';
+    }
+  };
+  const diff = run(['diff', '--no-color', snapshot.commit]);
+  const nameStatus = run(['diff', '--name-status', snapshot.commit]);
+  const status = run(['status', '--porcelain']);
   const nowUntracked = new Set(status.split('\n').filter(line => line.startsWith('?? ')).map(line => line.slice(3).trim()));
   const newFiles = [...nowUntracked].filter(file => !snapshot.untracked.has(file));
   const artifacts = [];
@@ -88,12 +83,28 @@ function collectArtifacts(snapshot) {
   if (statusLines.trim()) artifacts.push({ type: 'file', name: 'status.txt', content: statusLines + '\n' });
   for (const file of newFiles.slice(0, 3)) {
     try {
-      const path = join(cwd, file);
+      const path = join(dir, file);
       if (statSync(path).size > 100_000) continue;
       artifacts.push({ type: 'file', name: basename(file), content: readFileSync(path, 'utf8') });
     } catch { /* unreadable files are skipped */ }
   }
   return artifacts;
+}
+
+// Sandbox: run each task in a detached git worktree so the main checkout is never touched. The
+// worktree is removed afterwards; a task that should land in main needs an explicit merge later.
+function prepareWorkspace() {
+  const enabled = process.env.WB_AGENT_SANDBOX === '1' || config.sandbox === true;
+  if (!enabled) return { cwd, sandbox: false, cleanup() {} };
+  const dir = mkdtempSync(join(tmpdir(), 'wb-sandbox-'));
+  execFileSync('git', ['-C', cwd, 'worktree', 'add', '--detach', dir, 'HEAD'], { stdio: ['ignore', 'pipe', 'ignore'], timeout: 30_000 });
+  return {
+    cwd: dir,
+    sandbox: true,
+    cleanup() {
+      try { execFileSync('git', ['-C', cwd, 'worktree', 'remove', '--force', dir], { stdio: 'ignore', timeout: 30_000 }); } catch { /* best effort */ }
+    },
+  };
 }
 
 const adapter = createDshAdapter({ cwd });
@@ -120,16 +131,19 @@ async function cycle() {
   if (!response.ok) throw new Error('claim failed: ' + response.status);
   const { item, execution_id: executionId } = await response.json();
   log('claimed', { id: item.id, title: item.title });
+  const workspace = prepareWorkspace();
   try {
-    const snapshot = createSnapshot();
-    const handle = adapter.run({ prompt: promptFor(item), cwd });
+    const snapshot = createSnapshot(workspace.cwd);
+    const handle = adapter.run({ prompt: promptFor(item), cwd: workspace.cwd });
     const result = await handle.done;
-    const artifacts = collectArtifacts(snapshot);
+    const artifacts = collectArtifacts(snapshot, workspace.cwd);
     await report({ id: item.id, execution_id: executionId, status: 'done', steps: result.steps || [], text: result.text || '', artifacts });
-    log('reported', { id: item.id, steps: (result.steps || []).length, artifacts: artifacts.length });
+    log('reported', { id: item.id, steps: (result.steps || []).length, artifacts: artifacts.length, sandbox: workspace.sandbox });
   } catch (error) {
     await report({ id: item.id, execution_id: executionId, status: 'failed', steps: [], text: error.message }).catch(() => {});
-    log('failed', { id: item.id, error: error.message });
+    log('failed', { id: item.id, error: error.message, sandbox: workspace.sandbox });
+  } finally {
+    workspace.cleanup();
   }
   return true;
 }

@@ -54,6 +54,18 @@ node agent/worker.mjs
 
 通过 `POST /agent/report` 的 `artifacts: [{type, name, content}]` 上报；云端写入 `data/artifacts/<任务 id>/`，计算 sha256，任务卡里只存路径与哈希，不再存正文。
 
+产物是**任务级**的：开工前用临时 index 生成一个快照 commit（不动工作区），收工时 `git diff <snapshot>`，只报本任务造成的改动与新增文件。
+
+## 能力路由
+
+任务带 `capability`（`code|device|doc|browser`，默认 `code`）。agent 在 `x-agent-capabilities` 里声明自己能干什么，`/agent/next` 只返回匹配的任务；不匹配的任务留在队列里等对应设备。
+
+当前家里 agent 声明：`["code","doc"]`。
+
+## 沙盘
+
+`data/agent.json` 里 `"sandbox": true`（或 `WB_AGENT_SANDBOX=1`）时，每个任务在 `git worktree add --detach` 出来的临时工作区里执行，主仓库完全不动；任务结束后 worktree 被删除，产物照常回传。要落地到主仓库，需要显式的合并/应用步骤（v0 未做）。
+
 ## 安全
 
 - agent token 与用户 Passkey 完全分离；泄露只影响领取/上报，不能读用户 API；
@@ -65,13 +77,15 @@ node agent/worker.mjs
 
 - 本机 e2e：claim → DSH 执行 → `verifying`，2 步，台账完整；
 - 云端 e2e：家里 agent 连云领取 `wb-20261130-3d5b`，执行后云上状态 `verifying`；
-- 产物：`wb-20261130-d89a` 上报 `status.txt`，云端落盘 `data/artifacts/<id>/status.txt`，带 sha256；
+- 产物：`wb-20261130-eb30` 只上报任务新建的 `scoped-test.txt`，仓库里故意留的 `dirty-test.txt` 没被算进去；
+- 能力路由：`device` 任务 20 秒后仍是 `queued`，`code` 任务被 `DESKTOP-3FBEMTL` 领走并执行；
+- 沙盘：`wb-20261130-10bd` 在临时 worktree 里创建文件，产物回传，主仓库没有该文件，worktree 已清理；
 - 自启：注册表 Run 项已写入，VBS 隐藏启动，`data/agent.log` 出现 `started`；
-- 41 个测试全过。
+- 42 个测试全过。
 
 ## 下一步
 
-1. agent 常驻化的更稳形态（Windows 服务，掉线自动重启）；
-2. 多设备路由（按能力与在线状态）；
-3. 沙盘与回滚在 agent 侧执行；
-4. 产物预览（任务详情里直接看 diff）。
+1. 沙盘产物落地：显式 apply/merge + 冲突处理；
+2. 多设备在线状态与负载（现在只按能力匹配）；
+3. 验收自动跑 acceptance 命令；
+4. 任务详情里直接预览 diff。
