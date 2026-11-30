@@ -77,6 +77,7 @@ export function createRouter({ store, version, adapters = null, adapter = null, 
             steps: body.steps,
             text: body.text,
             artifacts: savedArtifacts,
+            checks: body.checks,
           });
           return json(res, result.status, result.error ? { error: result.error } : { item: result.item });
         }

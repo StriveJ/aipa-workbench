@@ -43,7 +43,7 @@ export function claimNext({ store, version, transition, device = 'home-agent', c
   return { item, execution_id: execution.id };
 }
 
-export function reportResult({ store, version, id, executionId, status, steps, text, artifacts }) {
+export function reportResult({ store, version, id, executionId, status, steps, text, artifacts, checks }) {
   const item = store.get(id);
   if (!item) return { status: 404, error: 'work item not found' };
   const execution = (item.executions || []).find(entry => entry.id === executionId);
@@ -53,11 +53,25 @@ export function reportResult({ store, version, id, executionId, status, steps, t
   execution.steps = Array.isArray(steps) ? steps.slice(0, 500) : [];
   execution.session_id = execution.session_id || randomUUID();
   if (Array.isArray(artifacts) && artifacts.length) item.artifacts.push(...artifacts);
+  if (Array.isArray(checks) && checks.length) item.checks = checks.slice(0, 20);
   item.updated_at = new Date().toISOString();
   if (status === 'done') {
     item.state = 'verifying';
+    // Command checks that all pass move the task to awaiting-close; manual checks still need a human.
+    const commandChecks = (item.checks || []).filter(check => check.ok !== undefined);
+    const manualPending = (item.acceptance || []).some(entry => entry.verify === 'manual' && !entry.check?.command);
+    if (commandChecks.length && commandChecks.every(check => check.ok) && !manualPending) item.state = 'awaiting-close';
     store.update(item);
     store.appendLedger({ work_item_id: id, actor: 'executor', action: 'executed', result: String(text || '').slice(0, 300), version });
+    if (commandChecks.length) {
+      store.appendLedger({
+        work_item_id: id,
+        actor: 'verifier',
+        action: 'checked',
+        result: commandChecks.map(check => (check.ok ? 'pass' : 'fail') + ':' + (check.id || 'check')).join(','),
+        version,
+      });
+    }
   } else {
     item.state = 'blocked';
     store.update(item);

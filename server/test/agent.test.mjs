@@ -1,4 +1,4 @@
-import test from 'node:test';
+﻿import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -26,8 +26,8 @@ async function get(url, path, headers = agent) {
   return { status: res.status, body: res.status === 204 ? {} : await res.json().catch(() => ({})) };
 }
 const task = () => ({
-  title: '桥接测试', project: 'aipa-workbench', request: '本地执行', gate: 'L1', phase: 'build',
-  acceptance: [{ id: 'a1', text: '人工验收', verify: 'manual' }],
+  title: '妗ユ帴娴嬭瘯', project: 'aipa-workbench', request: '鏈湴鎵ц', gate: 'L1', phase: 'build',
+  acceptance: [{ id: 'a1', text: '浜哄伐楠屾敹', verify: 'manual' }],
 });
 
 test('agent endpoints require the agent token', async () => {
@@ -56,7 +56,7 @@ test('agent claims a queued task, runs it, and reports back', async () => {
       execution_id: claimed.body.execution_id,
       status: 'done',
       steps: [{ at: new Date().toISOString(), role: 'executor', kind: 'message', summary: 'done' }],
-      text: '任务完成',
+      text: '浠诲姟瀹屾垚',
       artifacts: [{ type: 'diff', name: 'patch.diff', content: '+ bridge\n' }],
     });
     assert.equal(reported.status, 200);
@@ -79,7 +79,7 @@ test('a failed report blocks the task', async () => {
       execution_id: claimed.body.execution_id,
       status: 'failed',
       steps: [],
-      text: '本地执行失败',
+      text: '鏈湴鎵ц澶辫触',
     });
     assert.equal(reported.status, 200);
     assert.equal(reported.body.item.state, 'blocked');
@@ -132,3 +132,22 @@ test('heartbeat registers an online agent with capabilities', async () => {
     assert.deepEqual(agent.capabilities, ['code', 'doc']);
   });
 });
+
+test('passing command checks move the task to awaiting-close, failing ones stay in verifying', async () => {
+  await withApp(async url => {
+    const checked = { title: '????', project: 'aipa-workbench', request: '???', gate: 'L1', phase: 'build', capability: 'code', acceptance: [{ id: 'a1', text: '??', verify: 'auto', check: { command: 'exit 0' } }] };
+    const first = await post(url, '/work-items', checked, { 'content-type': 'application/json' });
+    const claimA = await get(url, '/agent/next');
+    await post(url, '/agent/report', { id: first.body.id, execution_id: claimA.body.execution_id, status: 'done', steps: [], text: 'ok', checks: [{ id: 'a1', ok: true }] });
+    const passed = await get(url, '/work-items/' + first.body.id, {});
+    assert.equal(passed.body.item.state, 'awaiting-close');
+
+    const second = await post(url, '/work-items', checked, { 'content-type': 'application/json' });
+    const claimB = await get(url, '/agent/next');
+    await post(url, '/agent/report', { id: second.body.id, execution_id: claimB.body.execution_id, status: 'done', steps: [], text: 'ok', checks: [{ id: 'a1', ok: false }] });
+    const failed = await get(url, '/work-items/' + second.body.id, {});
+    assert.equal(failed.body.item.state, 'verifying');
+    assert.equal(failed.body.item.checks[0].ok, false);
+  });
+});
+

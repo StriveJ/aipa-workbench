@@ -49,11 +49,14 @@ async function load() {
   }
   const data = await response.json();
   const items = data.items || [];
-  const active = items.filter(item => ACTIVE.has(item.state));
+  const running = items.filter(item => item.state === 'running');
+  const verifying = items.filter(item => item.state === 'verifying');
+  const blocked = items.filter(item => item.state === 'blocked');
+  const active = [...running, ...blocked];
   const approvals = items.filter(item => item.state === 'awaiting-approval');
   const doneToday = items.filter(item => item.state === 'done' && dayOf(item.updated_at) === today);
 
-  $('sub').textContent = `${items.length} 个任务 · ${active.length} 进行中 · ${approvals.length} 待拍板 · 今天完成 ${doneToday.length}`;
+  $('sub').textContent = `${items.length} 个任务 · ${running.length} 执行中 · ${verifying.length} 待验收 · ${approvals.length} 待拍板 · 今天完成 ${doneToday.length}`;
 
   const focus = $('focus-list');
   focus.innerHTML = '';
@@ -186,9 +189,9 @@ async function load() {
   kpis.innerHTML = '';
   const stats = [
     ['今天完成', doneToday.length],
-    ['进行中', active.length],
+    ['执行中', running.length],
+    ['待验收', verifying.length],
     ['待拍板', approvals.length],
-    ['总任务', items.length],
   ];
   for (const [label, value] of stats) {
     const el = document.createElement('div');

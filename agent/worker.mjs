@@ -1,6 +1,6 @@
 // Home executor agent: claims queued work from the cloud, runs it with the local DSH adapter and
 // reports the step stream plus the workspace diff back. Outbound HTTPS only; no inbound port.
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, statSync, unlinkSync } from 'node:fs';
 import { hostname, tmpdir } from 'node:os';
@@ -131,6 +131,25 @@ function promptFor(item) {
   return ['你在执行工作台派发的一个任务。只做任务要求的事，完成后用一句话总结。', '任务：' + item.title, '原始请求：' + item.request, '验收标准：', acceptance].join('\n');
 }
 
+function runChecks(item, dir) {
+  const checks = [];
+  for (const entry of item.acceptance || []) {
+    const command = entry.check?.command;
+    if (!command) continue;
+    const started = Date.now();
+    const result = spawnSync('cmd.exe', ['/c', command], { cwd: dir, encoding: 'utf8', timeout: 120_000 });
+    checks.push({
+      id: entry.id || 'check',
+      command,
+      ok: result.status === 0,
+      exit_code: result.status,
+      output: String((result.stdout || '') + (result.stderr || '')).slice(-2000),
+      ms: Date.now() - started,
+    });
+  }
+  return checks;
+}
+
 async function report(body) {
   const response = await fetch(cloud + '/agent/report', { method: 'POST', headers, body: JSON.stringify(body) });
   const data = await response.json().catch(() => ({}));
@@ -151,8 +170,9 @@ async function cycle() {
     const handle = adapter.run({ prompt: promptFor(item), cwd: workspace.cwd });
     const result = await handle.done;
     const artifacts = collectArtifacts(snapshot, workspace.cwd);
-    await report({ id: item.id, execution_id: executionId, status: 'done', steps: result.steps || [], text: result.text || '', artifacts });
-    log('reported', { id: item.id, steps: (result.steps || []).length, artifacts: artifacts.length, sandbox: workspace.sandbox });
+    const checks = runChecks(item, workspace.cwd);
+    await report({ id: item.id, execution_id: executionId, status: 'done', steps: result.steps || [], text: result.text || '', artifacts, checks });
+    log('reported', { id: item.id, steps: (result.steps || []).length, artifacts: artifacts.length, checks: checks.length, sandbox: workspace.sandbox });
   } catch (error) {
     await report({ id: item.id, execution_id: executionId, status: 'failed', steps: [], text: error.message }).catch(() => {});
     log('failed', { id: item.id, error: error.message, sandbox: workspace.sandbox });

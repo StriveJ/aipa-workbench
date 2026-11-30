@@ -76,6 +76,20 @@ agent 启动、领任务、收工和空闲轮询时都会 `POST /agent/heartbeat
 
 指挥中心的执行器卡片读这个接口，离线显示最后在线时间。
 
+## 验收自动化
+
+acceptance 里带 `check.command` 的条目，agent 会在任务工作区（沙盘时是临时 worktree）里执行：
+
+```json
+{ "id": "a1", "text": "命令退出 0", "verify": "auto", "check": { "command": "echo ok" } }
+```
+
+- 超时 120 秒，输出截尾 2000 字符；
+- 上报 `checks: [{id, command, ok, exit_code, output, ms}]`；
+- 全部命令通过且没有 `manual` 条目 → 云端直接进 `awaiting-close`；
+- 有命令失败 → 留在 `verifying`，等你看；
+- 只有人工验收 → 留在 `verifying`。
+
 ## 应用产物（落地）
 
 ```powershell
@@ -102,8 +116,9 @@ node agent/apply.mjs --id <任务 id> --yes    # 不确认
 - 能力路由：`device` 任务 20 秒后仍是 `queued`，`code` 任务被 `DESKTOP-3FBEMTL` 领走并执行；
 - 沙盘：`wb-20261130-10bd` 在临时 worktree 里创建文件，产物回传，主仓库没有该文件，worktree 已清理；
 - 落地：`wb-20261130-4d22` 产出 `patch.diff`，`agent/apply.mjs --check` 通过后应用，README 多出一行，台账写 `applied`；
+- 验收：`wb-20261130-3cea` 命令检查通过 → `awaiting-close`；`wb-20261130-fbdb` 命令失败 → 留在 `verifying`，失败输出已记录；
 - 自启：注册表 Run 项已写入，VBS 隐藏启动，`data/agent.log` 出现 `started`；
-- 43 个测试全过。
+- 45 个测试全过。
 
 ## 下一步
 
