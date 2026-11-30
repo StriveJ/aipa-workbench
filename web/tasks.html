@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>任务 · AIPA 工作台</title>
+<link rel="stylesheet" href="/dash.css">
+<style>
+  .wrap{max-width:820px;margin:0 auto;padding:20px 16px 80px}
+  .head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .head h1{font-size:20px;margin:0}
+  .head span{color:var(--muted);font-size:11px}
+  .head a{margin-left:auto;color:var(--green2);font-size:11px;text-decoration:none}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .filters input{flex:1;min-width:160px;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:9px 11px;font-size:12px}
+  .filters select{background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:9px;font-size:12px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .chip2{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:5px 10px;font-size:10px;cursor:pointer}
+  .chip2.on{color:var(--green2);border-color:rgba(61,220,151,.4);background:rgba(61,220,151,.08)}
+  .item{display:flex;align-items:center;gap:10px;background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:9px;cursor:pointer;text-decoration:none;color:inherit}
+  .item:hover{border-color:rgba(61,220,151,.3)}
+  .item .t{flex:1;min-width:0}
+  .item b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item span{font-size:10px;color:var(--muted)}
+  .empty{color:var(--muted);font-size:12px;padding:30px 0;text-align:center}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="head"><h1>任务</h1><span id="count">加载中…</span><a href="/">← 指挥中心</a></div>
+  <div class="filters">
+    <input id="search" placeholder="搜标题 / 项目 / 请求">
+    <select id="project"><option value="">全部项目</option></select>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div id="list"></div>
+</main>
+<script type="module" src="/tasks.js"></script>
+</body>
+</html>

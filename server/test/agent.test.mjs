@@ -1,15 +1,15 @@
-﻿import test from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createApp } from '../index.mjs';
 
-async function withApp(run) {
+async function withApp(run, options = {}) {
   const previous = process.env.WB_AGENT_TOKEN;
   process.env.WB_AGENT_TOKEN = 'agent-secret';
   const artifactsDir = mkdtempSync(join(tmpdir(), 'wb-agent-artifacts-'));
-  const app = createApp({ adapter: { run: async () => ({}) }, artifactsDir });
+  const app = createApp({ adapter: { run: async () => ({}) }, artifactsDir, ...options });
   const url = await app.listen();
   try { await run(url, artifactsDir); } finally {
     await app.close();
@@ -172,4 +172,17 @@ test('apply requests are queued for the agent and cleared after applying', async
     assert.ok(detail.body.ledger.some(entry => entry.action === 'apply-requested'));
     assert.ok(detail.body.ledger.some(entry => entry.action === 'applied'));
   });
+});
+
+test('a finished task pushes a task event to the notifier', async () => {
+  const events = [];
+  const notifier = { task: async item => { events.push(item); return { ok: true }; } };
+  await withApp(async url => {
+    const created = await post(url, '/work-items', task(), { 'content-type': 'application/json' });
+    const claimed = await get(url, '/agent/next');
+    await post(url, '/agent/report', { id: created.body.id, execution_id: claimed.body.execution_id, status: 'done', steps: [], text: 'done' });
+    await new Promise(resolve => setTimeout(resolve, 20));
+    assert.equal(events.length, 1);
+    assert.equal(events[0].id, created.body.id);
+  }, { notifier });
 });

@@ -12,6 +12,7 @@
     <div class="brand"><div class="logo">A</div><div><b>AIPA</b><small>指挥中心</small></div></div>
     <nav class="nav">
       <button class="active">总览</button>
+      <button onclick="location.href='/tasks'">任务</button>
       <button onclick="location.href='/inbox'">决策</button>
       <button onclick="location.href='/risk-sentinel'">风险</button>
       <button onclick="location.href='/debt-review'">理解债</button>
@@ -97,6 +98,14 @@
           <option value="L2">L2 · 不可逆/对外</option>
         </select>
         <input id="compose-project" value="aipa-workbench" placeholder="项目">
+      </div>
+      <div class="compose-row">
+        <select id="compose-preset">
+          <option value="">验收：我自己确认</option>
+          <option value="npm test">验收：npm test</option>
+          <option value="npm run build">验收：npm run build</option>
+          <option value="node --test">验收：node --test</option>
+        </select>
       </div>
     </details>
     <details class="compose-more">

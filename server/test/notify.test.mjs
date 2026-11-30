@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createApp } from '../index.mjs';
-import { createNotifier, formatDecisionCard } from '../notify.mjs';
+import { createNotifier, formatDecisionCard, formatTaskEvent } from '../notify.mjs';
 
 const decision = {
   recommendation: '先加参数，不动默认行为',
@@ -37,6 +37,13 @@ test('a loopback entry URL is not pushed to the phone', async () => {
   const result = await notifier.decision(item, { baseUrl: 'http://127.0.0.1:4318' });
   assert.equal(result.skipped, true);
   assert.equal(called, false);
+});
+
+test('task events carry the state and a task link', () => {
+  const text = formatTaskEvent({ ...item, id: 'wb-1', state: 'awaiting-close', project: 'aipa-workbench', gate: 'L1', executions: [{ steps: [{ summary: '改了 README' }] }] }, { baseUrl: 'https://wb.example' });
+  assert.match(text, /待收尾/);
+  assert.match(text, /改了 README/);
+  assert.match(text, /https:\/\/wb\.example\/task\?id=wb-1/);
 });
 
 async function withApp(run, options) {

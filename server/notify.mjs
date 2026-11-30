@@ -53,8 +53,27 @@ export function formatDecisionCard(item, { baseUrl = 'http://127.0.0.1:4318' } =
   ].filter(Boolean).join('\n');
 }
 
-export async function sendWeCom({ webhook, markdown }) {
-  if (!webhook) return { ok: false, skipped: true, reason: 'no webhook' };
+const TASK_STATE = {
+  verifying: '待验收',
+  'awaiting-close': '待收尾',
+  blocked: '阻塞',
+  done: '已完成',
+};
+
+export function formatTaskEvent(item, { baseUrl = 'http://127.0.0.1:4318' } = {}) {
+  const execution = (item.executions || []).at(-1);
+  const lastStep = (execution?.steps || []).at(-1);
+  const result = execution?.text || lastStep?.summary || (item.checks || []).map(check => (check.ok ? '通过 ' : '失败 ') + check.id).join(' · ') || '—';
+  return [
+    '**任务' + (TASK_STATE[item.state] || item.state) + '：' + item.title + '**',
+    '> 项目：' + (item.project || '未归类') + ' · ' + item.gate,
+    '> 结果：' + String(result).slice(0, 200),
+    '> 入口：' + baseUrl,
+    '[打开任务](' + baseUrl + '/task?id=' + item.id + ')',
+  ].join('\n');
+}
+
+export async function sendWeCom({ webhook, markdown }) {  if (!webhook) return { ok: false, skipped: true, reason: 'no webhook' };
   const response = await fetch(webhook, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
@@ -77,6 +96,20 @@ export function createNotifier({ root, webhook = loadWecomConfig(root).webhook, 
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ msgtype: 'markdown', markdown: { content: formatDecisionCard(item, { ...options, baseUrl }) } }),
+      });
+      const body = await response.json().catch(() => ({}));
+      return { ok: response.ok && body.errcode === 0, status: response.status, errcode: body.errcode };
+    },
+    async task(item, options = {}) {
+      if (!webhook) return { ok: false, skipped: true };
+      const baseUrl = options.baseUrl || process.env.WB_PUBLIC_URL || 'http://127.0.0.1:4318';
+      if (isLocalBaseUrl(baseUrl) && process.env.WB_NOTIFY_ALLOW_LOCAL !== '1') {
+        return { ok: false, skipped: true, reason: 'local base url' };
+      }
+      const response = await fetchImpl(webhook, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ msgtype: 'markdown', markdown: { content: formatTaskEvent(item, { ...options, baseUrl }) } }),
       });
       const body = await response.json().catch(() => ({}));
       return { ok: response.ok && body.errcode === 0, status: response.status, errcode: body.errcode };

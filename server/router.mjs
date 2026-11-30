@@ -80,6 +80,10 @@ export function createRouter({ store, version, adapters = null, adapter = null, 
             artifacts: savedArtifacts,
             checks: body.checks,
           });
+          if (result.status === 200 && result.item && notifier && ['verifying', 'awaiting-close', 'blocked'].includes(result.item.state)) {
+            const baseUrl = process.env.WB_PUBLIC_URL || 'http://127.0.0.1:4318';
+            void notifier.task(result.item, { baseUrl }).catch(() => {});
+          }
           return json(res, result.status, result.error ? { error: result.error } : { item: result.item });
         }
         if (url.pathname === '/agent/commands' && req.method === 'GET') {

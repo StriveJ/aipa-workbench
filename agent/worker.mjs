@@ -2,7 +2,7 @@
 // reports the step stream plus the workspace diff back. Outbound HTTPS only; no inbound port.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, statSync, unlinkSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, symlinkSync, unlinkSync } from 'node:fs';
 import { hostname, tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { createDshAdapter } from '../adapters/dsh/client.mjs';
@@ -98,6 +98,10 @@ function prepareWorkspace() {
   if (!enabled) return { cwd, sandbox: false, cleanup() {} };
   const dir = mkdtempSync(join(tmpdir(), 'wb-sandbox-'));
   execFileSync('git', ['-C', cwd, 'worktree', 'add', '--detach', dir, 'HEAD'], { stdio: ['ignore', 'pipe', 'ignore'], timeout: 30_000 });
+  const modules = join(cwd, 'node_modules');
+  if (existsSync(modules)) {
+    try { symlinkSync(modules, join(dir, 'node_modules'), 'junction'); } catch { /* fall back without deps */ }
+  }
   return {
     cwd: dir,
     sandbox: true,

@@ -64,6 +64,9 @@ async function load() {
   const approvals = visible.filter(item => item.state === 'awaiting-approval');
   const doneToday = visible.filter(item => item.state === 'done' && dayOf(item.updated_at) === today);
 
+  $('focus-card').hidden = active.length === 0;
+  $('approval-card').hidden = approvals.length === 0;
+
   $('sub').textContent = `${visible.length} 个任务 · ${running.length} 执行中 · ${verifying.length} 待验收 · ${approvals.length} 待拍板 · 今天完成 ${doneToday.length}`;
 
   const focus = $('focus-list');
@@ -310,6 +313,10 @@ $('compose-create').addEventListener('click', async () => {
   const request = composeText.value.trim();
   if (!request) { composeError.textContent = '先写一句要做什么'; return; }
   const acceptance = $('compose-acceptance').value.trim() || '由我在任务详情里确认';
+  const preset = $('compose-preset').value;
+  const acceptanceEntry = preset
+    ? { id: 'a1', text: '自动验收：' + preset, verify: 'auto', check: { command: preset } }
+    : { id: 'a1', text: acceptance, verify: 'manual' };
   const title = request.split('\n')[0].slice(0, 48);
   const button = $('compose-create');
   button.disabled = true;
@@ -322,7 +329,7 @@ $('compose-create').addEventListener('click', async () => {
         project: $('compose-project').value.trim() || 'aipa-workbench',
         gate: $('compose-gate').value,
         phase: 'build', capability: 'code', space: 'work',
-        acceptance: [{ id: 'a1', text: acceptance, verify: 'manual' }],
+        acceptance: [acceptanceEntry],
       }),
     });
     const body = await response.json().catch(() => ({}));

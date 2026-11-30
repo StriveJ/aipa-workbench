@@ -178,7 +178,9 @@ async function load() {
       text.textContent = execution.executor + ' · ' + execution.result + ' · ' + localStamp(execution.started_at).slice(0, 16);
       head.append(key, text);
       section.append(head);
-      for (const step of (execution.steps || []).slice(-12)) {
+      const steps = execution.steps || [];
+      const thoughts = steps.filter(step => String(step.summary || step.text || '').startsWith('[thought]'));
+      for (const step of steps.filter(step => !thoughts.includes(step)).slice(-12)) {
         const row = document.createElement('div');
         row.className = 'step';
         const role = document.createElement('span');
@@ -188,6 +190,15 @@ async function load() {
         summary.textContent = String(step.summary || step.text || '').slice(0, 180);
         row.append(role, summary);
         section.append(row);
+      }
+      if (thoughts.length) {
+        const details = document.createElement('details');
+        details.style.marginTop = '8px';
+        const summary = document.createElement('summary');
+        summary.style.cssText = 'font-size:10px;color:var(--muted);cursor:pointer';
+        summary.textContent = '思考过程（' + thoughts.length + '）';
+        details.append(summary, pre(thoughts.map(step => String(step.summary || '')).join('\n\n').slice(0, 4000)));
+        section.append(details);
       }
     }
     detail.append(section);
