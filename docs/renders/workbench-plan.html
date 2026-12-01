@@ -117,7 +117,16 @@
     .timeline{grid-template-columns:1fr 1fr}
     .nav .wrap{overflow:auto}
   }
-  @media print{body{background:#fff;color:#111}.nav{display:none}.card,.mock,.step{border-color:#ddd}}
+  @media print{
+    @page{size:A4;margin:8mm}
+    html,body{background:#070d0a !important;color:#e8f2ea !important;font-size:11px}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .nav{display:none}
+    .card,.mock,.step,.phone,.watch,.ambient,.app,.side,.main,.mock-bar{background-color:#101b15 !important;color:#e8f2ea !important}
+    .muted,.sub,.tag{color:#8aa79a !important}
+    .section{break-before:auto;padding:24px 0}
+    .card,.step,.flow .box,.timeline{break-inside:avoid;page-break-inside:avoid}
+  }
 </style>
 </head>
 <body>
