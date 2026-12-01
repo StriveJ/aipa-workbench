@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIPA 工作台 · 全页面设计稿</title>
+<style>
+  :root{--bg:#070d0a;--bg2:#0b1410;--panel:#101b15;--panel2:#142119;--line:rgba(140,190,160,.16);--ink:#e8f2ea;--muted:#8aa79a;--green:#3ddc97;--green2:#9df3c9;--amber:#f0b35b;--red:#ff8f8f;--radius:16px;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:radial-gradient(900px 500px at 10% -10%,#12251b 0%,var(--bg) 55%) fixed;color:var(--ink);font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.6}
+  a{color:var(--green2);text-decoration:none}
+  button{font-family:inherit}
+  .app{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:100vh}
+  .rail{border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:2px;background:rgba(7,13,10,.55);position:sticky;top:0;height:100vh;overflow:auto}
+  .brand{display:flex;align-items:center;gap:9px;padding:4px 8px 14px;font-weight:800;font-size:13px}
+  .logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--green),#1e6b4c);display:grid;place-items:center;color:#04231a;font-size:11px}
+  .group{font-size:8px;color:#5f7a6c;letter-spacing:1.2px;padding:12px 10px 5px;text-transform:uppercase}
+  nav{display:flex;flex-direction:column;gap:2px}
+  nav a{font-size:11px;color:#b9cfc2;padding:7px 10px;border-radius:8px;display:flex;align-items:center;gap:7px}
+  nav a:hover{background:rgba(61,220,151,.06)}
+  nav a.on{background:rgba(61,220,151,.12);color:var(--green2)}
+  nav a .dot{width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.5}
+  .rail .spacer{flex:1}
+  .device{border:1px solid var(--line);border-radius:11px;padding:9px;margin-top:10px}
+  .device b{font-size:9px;display:block}
+  .device span{font-size:8px;color:var(--muted);display:block;margin-top:2px}
+  .online{color:var(--green2)!important}
+  main{min-width:0;display:flex;flex-direction:column;min-height:100vh}
+  .topbar{height:54px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 20px;position:sticky;top:0;background:rgba(7,13,10,.82);backdrop-filter:blur(10px);z-index:10}
+  .topbar h1{font-size:15px;margin:0}
+  .topbar .sub{font-size:9px;color:var(--muted);margin-left:2px}
+  .topbar .right{margin-left:auto;display:flex;gap:6px;align-items:center}
+  .btn{font-size:10px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--panel);color:var(--ink);cursor:pointer}
+  .btn:hover{border-color:rgba(61,220,151,.35)}
+  .btn.primary{background:linear-gradient(135deg,var(--green),#2aa877);border:0;color:#04231a;font-weight:800}
+  .btn.danger{color:#ffb3b3;border-color:rgba(255,143,143,.3)}
+  .screens{padding:18px 20px 40px;flex:1}
+  .screen{display:none;max-width:1220px;margin:0 auto}
+  .screen.on{display:block}
+  .pagehead{display:flex;align-items:flex-start;gap:10px;margin-bottom:14px}
+  .pagehead h2{font-size:20px;margin:0}
+  .pagehead .sub{font-size:10px;color:var(--muted);margin-top:3px}
+  .pagehead .right{margin-left:auto;display:flex;gap:6px;align-items:center}
+  .panel{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:var(--radius);padding:14px 15px;min-width:0}
+  .panel h3{margin:0 0 8px;font-size:10px;color:#b7cbbf;letter-spacing:.4px;display:flex;align-items:center;gap:7px}
+  .panel h3 span{margin-left:auto;font-size:9px;color:var(--muted)}
+  .grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(250px,.85fr);gap:12px}
+  .col{display:flex;flex-direction:column;gap:12px;min-width:0}
+  .tag{display:inline-block;font-size:8px;padding:2px 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+  .tag.ok{color:var(--green2);border-color:rgba(61,220,151,.35);background:rgba(61,220,151,.07)}
+  .tag.warn{color:var(--amber);border-color:rgba(240,179,91,.35);background:rgba(240,179,91,.07)}
+  .tag.bad{color:var(--red);border-color:rgba(255,143,143,.3);background:rgba(255,143,143,.06)}
+  .muted{color:var(--muted);font-size:10px}
+  .row{display:flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.04);background:rgba(255,255,255,.02);border-radius:10px;padding:8px 9px;margin-top:6px;font-size:10px}
+  .row b{font-size:10.5px}
+  .row .t{flex:1;min-width:0}
+  .row .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .t span{font-size:8.5px;color:var(--muted);display:block}
+  .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:6px}
+  .kpi{border:1px solid var(--line);border-radius:10px;padding:8px 9px;background:rgba(255,255,255,.02)}
+  .kpi b{display:block;font-size:17px}
+  .kpi span{font-size:8px;color:var(--muted)}
+  .need{border:1px solid rgba(240,179,91,.35);background:radial-gradient(600px 200px at 0 0,rgba(240,179,91,.14),transparent 60%),linear-gradient(180deg,#1c1710,#12100c);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px}
+  .need .head{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+  .need .head b{font-size:10px;color:var(--amber)}
+  .need h2{font-size:17px;margin:0 0 5px}
+  .need .rec{font-size:11px;color:#f2d5a8}
+  .need .counter{font-size:9.5px;color:#ffb3b3;background:rgba(255,143,143,.07);border:1px solid rgba(255,143,143,.2);border-radius:8px;padding:7px 9px;margin-top:7px}
+  .need .foot{display:flex;align-items:center;gap:7px;margin-top:9px;font-size:8.5px;color:var(--muted)}
+  .need .foot .buttons{margin-left:auto;display:flex;gap:5px}
+  .filters{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+  .filters input{flex:1;min-width:170px;background:var(--panel);border:1px solid var(--line);border-radius:9px;color:var(--ink);padding:8px 10px;font-size:10px}
+  .filters select{background:var(--panel);border:1px solid var(--line);border-radius:9px;color:var(--ink);padding:8px;font-size:10px}
+  .chips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+  .chip{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:4px 9px;font-size:9px;cursor:pointer}
+  .chip.on{color:var(--green2);border-color:rgba(61,220,151,.4);background:rgba(61,220,151,.07)}
+  table{width:100%;border-collapse:collapse;font-size:9.5px}
+  th{color:var(--muted);font-weight:600;font-size:8.5px;text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);letter-spacing:.4px}
+  td{padding:8px;border-bottom:1px solid rgba(140,190,160,.07);vertical-align:top}
+  tr:hover td{background:rgba(61,220,151,.025)}
+  .taskrow{display:flex;align-items:center;gap:9px;padding:9px 10px;border:1px solid var(--line);border-radius:11px;margin-bottom:6px;background:rgba(255,255,255,.015);cursor:pointer}
+  .taskrow:hover{border-color:rgba(61,220,151,.3)}
+  .taskrow .t{flex:1;min-width:0}
+  .taskrow .t b{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .taskrow .t span{font-size:8.5px;color:var(--muted)}
+  .bar{height:4px;background:rgba(255,255,255,.07);border-radius:4px;margin-top:4px;overflow:hidden}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,#2aa877,var(--green2))}
+  .quote{border-left:3px solid var(--green);padding:9px 12px;background:rgba(61,220,151,.06);border-radius:0 9px 9px 0;font-size:10.5px;color:#cfe3d6}
+  .form textarea,.form input,.form select{width:100%;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:9px;color:var(--ink);padding:9px;font-family:inherit;font-size:11px}
+  .form textarea{min-height:64px;resize:vertical}
+  .form label{display:block;font-size:9px;color:var(--muted);margin:9px 0 4px}
+  .form .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .list-item{display:flex;align-items:flex-start;gap:9px;border:1px solid var(--line);border-radius:11px;padding:10px;margin-bottom:7px;background:rgba(255,255,255,.015)}
+  .list-item .body{flex:1;min-width:0}
+  .list-item .body b{display:block;font-size:11px}
+  .list-item .body p{margin:3px 0 0;font-size:9.5px;color:#c6d8cd}
+  .list-item .body span{font-size:8px;color:var(--muted);display:block;margin-top:3px}
+  .login{min-height:calc(100vh - 54px);display:grid;place-items:center;padding:30px}
+  .login-card{width:min(360px,100%);text-align:center}
+  .login-card .mark{width:52px;height:52px;border-radius:15px;background:linear-gradient(135deg,var(--green),#1e6b4c);display:grid;place-items:center;color:#04231a;font-weight:900;font-size:18px;margin:0 auto 16px}
+  .login-card h2{font-size:19px;margin:0 0 6px}
+  .login-card p{font-size:10px;color:var(--muted);line-height:1.7;margin:0 0 18px}
+  .login-card .btn{width:100%;padding:11px;font-size:12px;margin-top:7px}
+  .decision{max-width:440px;margin:0 auto}
+  .decision .head{display:flex;align-items:flex-start;gap:9px;margin-bottom:8px}
+  .decision h2{font-size:17px;margin:0}
+  .decision .meta{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px}
+  .decision .block{border:1px solid var(--line);border-radius:12px;padding:11px;margin-bottom:9px;background:rgba(255,255,255,.02)}
+  .decision .block .label{font-size:8px;color:var(--muted);letter-spacing:.5px;margin-bottom:5px}
+  .decision .block .big{font-size:13px;font-weight:700;line-height:1.5}
+  .decision .badblock{border-color:rgba(255,143,143,.25);background:rgba(255,143,143,.06);color:#f2c9c9;font-size:10px;line-height:1.7}
+  .decision .actions{display:flex;gap:7px;margin-top:12px}
+  .decision .actions .btn{flex:1;padding:10px;text-align:center}
+  .phone{width:280px;border:8px solid #1b2a22;border-radius:28px;background:#07100c;padding:9px;margin:0 auto;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+  .phone .notch{width:66px;height:14px;border-radius:0 0 10px 10px;background:#1b2a22;margin:-9px auto 7px}
+  .phone h4{font-size:13px;margin:3px 0 1px}
+  .phone .sub{font-size:8px;color:var(--muted)}
+  .phone .pcard{border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:7px;background:rgba(255,255,255,.02)}
+  .phone .pcard b{font-size:10px}
+  .phone .pcard span{display:block;font-size:8px;color:var(--muted);margin-top:2px}
+  .ambient{border:1px solid var(--line);border-radius:14px;padding:16px;background:#0d1511;font-family:var(--mono)}
+  .ambient .big{font-size:34px;color:var(--green2)}
+  .watch{width:160px;height:190px;border:7px solid #1b2a22;border-radius:34px;background:#050a07;margin:0 auto;padding:13px 9px;text-align:center}
+  .watch b{display:block;font-size:11px;margin-top:5px}
+  .watch span{font-size:8px;color:var(--muted)}
+  .watch .btn{display:inline-block;margin-top:7px;border:1px solid rgba(61,220,151,.4);border-radius:7px;padding:3px 7px;font-size:7px;color:var(--green2)}
+  .surface-tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+  .surface-tabs button{all:unset;cursor:pointer;font-size:9px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+  .surface-tabs button.on{color:var(--green2);border-color:rgba(61,220,151,.4);background:rgba(61,220,151,.07)}
+  .surface{display:none}
+  .surface.on{display:block}
+  .switch{display:flex;align-items:center;gap:8px;font-size:10px;margin-top:7px}
+  .switch .track{width:28px;height:15px;border-radius:999px;background:rgba(61,220,151,.45);position:relative;flex:none}
+  .switch .track:after{content:"";position:absolute;width:11px;height:11px;border-radius:50%;background:#04231a;right:2px;top:2px}
+  .switch .track.off{background:rgba(255,255,255,.12)}
+  .switch .track.off:after{left:2px;right:auto;background:#8aa79a}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#14251c;border:1px solid rgba(61,220,151,.35);color:var(--green2);padding:9px 14px;border-radius:10px;font-size:10px;opacity:0;transition:.2s;z-index:80;pointer-events:none}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .modal{position:fixed;inset:0;background:rgba(3,8,6,.72);backdrop-filter:blur(6px);z-index:60;display:none;place-items:center;padding:16px}
+  .modal.on{display:grid}
+  .sheet{width:min(520px,100%);background:linear-gradient(180deg,#142019,#0d1511);border:1px solid rgba(140,190,160,.22);border-radius:17px;padding:15px}
+  .sheet h3{margin:0 0 9px;font-size:13px}
+  .sheet .close{position:relative;float:right;all:unset;cursor:pointer;color:var(--muted);font-size:18px;line-height:1}
+  .sheet details{font-size:9px;color:var(--muted);margin-top:8px}
+  .sheet details .row2{margin-top:7px}
+  .sheet .actions{display:flex;justify-content:flex-end;gap:6px;margin-top:11px}
+  .drawer{position:fixed;right:0;top:0;bottom:0;width:min(360px,92vw);background:#0d1712;border-left:1px solid var(--line);z-index:70;transform:translateX(100%);transition:.2s;padding:16px;overflow:auto}
+  .drawer.on{transform:none}
+  .drawer h3{font-size:13px;margin:0 0 10px}
+  .drawer a{display:block;padding:8px 7px;border-radius:8px;font-size:10px;color:#c6d8cd}
+  .drawer a:hover{background:rgba(61,220,151,.06)}
+  .drawer .muted{margin:8px 0 4px}
+  .artifact-preview{min-height:260px;border:1px solid var(--line);border-radius:12px;background:#08100c;display:grid;place-items:center;color:var(--muted);font-size:11px;text-align:center;padding:20px}
+  .empty{color:var(--muted);font-size:10px;padding:18px 0;text-align:center}
+  body.auth .rail,body.auth .topbar{display:none}
+  body.auth .app{grid-template-columns:1fr}
+  body.auth .screens{padding:0}
+  @media(max-width:960px){
+    .app{grid-template-columns:62px minmax(0,1fr)}
+    .brand span,nav a span,.group{display:none}
+    nav a{justify-content:center;padding:9px 4px}
+    .rail{padding:10px 7px}
+    .device{display:none}
+    .grid{grid-template-columns:1fr}
+    .screens{padding:12px}
+    .topbar{padding:0 12px}
+  }
+  @media(max-width:560px){
+    .app{grid-template-columns:1fr}
+    .rail{position:fixed;bottom:0;left:0;right:0;height:52px;flex-direction:row;z-index:30;border-top:1px solid var(--line);background:rgba(7,13,10,.95);padding:5px;overflow-x:auto}
+    .brand,.group,.rail .spacer,.device{display:none}
+    nav{flex-direction:row;gap:2px;flex:1;justify-content:space-around}
+    nav a{font-size:9px;padding:7px 5px;white-space:nowrap}
+    nav a span{display:inline}
+    nav a .dot{display:none}
+    main{padding-bottom:56px}
+    .topbar{height:48px}
+    .topbar .sub{display:none}
+    .screens{padding:10px 9px 66px}
+    .kpis{grid-template-columns:1fr 1fr}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail">
+    <div class="brand"><div class="logo">A</div><span>AIPA 工作台</span></div>
+    <div class="group">工作台</div>
+    <nav id="nav">
+      <a href="#/dashboard" data-route="dashboard"><span class="dot"></span><span>指挥中心</span></a>
+      <a href="#/tasks" data-route="tasks"><span class="dot"></span><span>任务</span></a>
+      <a href="#/decisions" data-route="decisions"><span class="dot"></span><span>决策</span></a>
+      <a href="#/executors" data-route="executors"><span class="dot"></span><span>执行器</span></a>
+    </nav>
+    <div class="group">责任</div>
+    <nav>
+      <a href="#/risks" data-route="risks"><span class="dot"></span><span>风险</span></a>
+      <a href="#/debt" data-route="debt"><span class="dot"></span><span>理解债</span></a>
+      <a href="#/ledger" data-route="ledger"><span class="dot"></span><span>台账</span></a>
+    </nav>
+    <div class="group">系统</div>
+    <nav>
+      <a href="#/evolution" data-route="evolution"><span class="dot"></span><span>进化</span></a>
+      <a href="#/settings" data-route="settings"><span class="dot"></span><span>设置</span></a>
+    </nav>
+    <div class="spacer"></div>
+    <div class="device"><b>家里电脑 · JUN</b><span class="online">在线 · code/doc</span><span>负载 1 · 沙盘</span></div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <h1 id="crumb">指挥中心</h1><span class="sub" id="crumbSub">1 件需要你，其他在跑</span>
+      <div class="right">
+        <span class="tag">v1.37</span>
+        <button class="btn" id="indexBtn">页面索引</button>
+        <button class="btn primary" id="composeBtn">＋ 派单</button>
+      </div>
+    </header>
+
+    <div class="screens">
+      <!-- 登录 / 锁屏 -->
+      <section class="screen" data-screen="login">
+        <div class="login">
+          <div class="login-card">
+            <div class="mark">A</div>
+            <h2>AIPA 工作台</h2>
+            <p>用 Passkey 登录。没有 Passkey 时，用密码 + 设备验证进入；5 分钟无操作会自动锁定。</p>
+            <button class="btn primary">用 Passkey 登录</button>
+            <button class="btn">用密码登录</button>
+            <p style="margin-top:16px">这台设备：家里电脑 · JUN<br>上次登录：2026-12-01 09:43 · Safari</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 指挥中心 -->
+      <section class="screen" data-screen="dashboard">
+        <div class="pagehead">
+          <div><h2>指挥中心</h2><div class="sub">2026-12-01 周二 · 打开就知道今天要不要投入注意力</div></div>
+          <div class="right"><span class="tag warn">1 待拍板</span><span class="tag ok">2 在跑</span></div>
+        </div>
+
+        <section class="need">
+          <div class="head"><b>需要你拍板</b><span class="tag warn">5 分钟前</span><span style="margin-left:auto;font-size:8px;color:var(--muted)">来自 Hub 会话</span></div>
+          <h2>会员积分体系设计</h2>
+          <div class="rec">推荐：先做最小兑换闭环，不做等级体系 · 把握 82% · 错了的代价：半天</div>
+          <div class="counter">反方：如果兑换率低于 3%，积分会变成负债；先算清成本再上线。</div>
+          <div class="foot"><span>已排除 2 项</span><span>·</span><span>付费复审已通过</span><span>·</span><span>关联 3 个产物</span>
+            <div class="buttons"><span class="btn">暂缓</span><span class="btn" onclick="go('decide')">看详情</span><span class="btn primary" onclick="toast('已接受，任务继续（示意）')">接受，继续</span></div>
+          </div>
+        </section>
+
+        <div class="grid">
+          <div class="col">
+            <section class="panel">
+              <h3>正在跑 <span>2 个</span></h3>
+              <div class="taskrow" onclick="go('task')"><div class="t"><b>把资料整理成对比表</b><span>来自 Hub · L1 · JUN · 已跑 2m</span><div class="bar"><i style="width:62%"></i></div></div><span class="tag ok">执行中 · 62%</span></div>
+              <div class="taskrow" onclick="go('task')"><div class="t"><b>表白网页 · 彩蛋检查</b><span>DSH · 176 步 · 产物 2 · 34m</span><div class="bar"><i style="width:100%"></i></div></div><span class="tag warn">待验收</span></div>
+            </section>
+            <section class="panel">
+              <h3>风险与阻塞 <span>1 条</span></h3>
+              <div class="row"><span class="tag warn">重复失败</span><div class="t"><b>“资料整理”失败 2 次</b><span>已自动升级到强模型；再失败会停并通知你。</span></div><span class="tag">查看</span></div>
+            </section>
+            <section class="panel">
+              <h3>最近交付 <span>今天 2 件</span></h3>
+              <div class="row"><span class="tag">HTML</span><div class="t"><b>confession.html</b><span>72KB · sha 6623…</span></div><span class="tag ok">预览</span></div>
+              <div class="row"><span class="tag">DIFF</span><div class="t"><b>patch.diff</b><span>10 行 · 已应用</span></div><span class="tag">查看</span></div>
+            </section>
+          </div>
+          <div class="col">
+            <section class="panel">
+              <h3>执行器 <span>1 台</span></h3>
+              <div class="row"><span class="tag ok">AG</span><div class="t"><b>家里电脑</b><span>JUN · 在线 · 负载 1</span></div><span class="tag ok">在线</span></div>
+              <div class="row"><span class="tag">AG</span><div class="t"><b>公司电脑</b><span>未接入</span></div><span class="tag">离线</span></div>
+            </section>
+            <section class="panel">
+              <h3>今天 <span>自动 3 · 介入 1</span></h3>
+              <div class="kpis"><div class="kpi"><b>1</b><span>完成</span></div><div class="kpi"><b>42m</b><span>省时</span></div><div class="kpi"><b>¥0.8</b><span>花费</span></div><div class="kpi"><b>1</b><span>返工</span></div></div>
+              <div style="margin-top:8px"><div class="muted" style="display:flex;justify-content:space-between"><span>日预算</span><span>¥0.8 / ¥20</span></div><div class="bar"><i style="width:4%"></i></div></div>
+            </section>
+            <section class="panel">
+              <h3>刚刚发生</h3>
+              <div class="row"><span class="tag">09:43</span><div class="t"><b>你拍板「局域网验证」</b></div></div>
+              <div class="row"><span class="tag">09:41</span><div class="t"><b>验收通过 · 2 条命令</b></div></div>
+              <div class="row"><span class="tag">09:39</span><div class="t"><b>JUN 领取任务</b></div></div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- 任务列表 -->
+      <section class="screen" data-screen="tasks">
+        <div class="pagehead"><div><h2>任务</h2><div class="sub">所有任务，按状态、项目、关键词筛选</div></div><div class="right"><span class="tag">14 条</span><button class="btn primary" onclick="openCompose()">＋ 派单</button></div></div>
+        <div class="filters"><input placeholder="搜标题 / 项目 / 请求"><select><option>全部项目</option><option>aipa-workbench</option></select><select><option>全部执行器</option><option>JUN</option></select></div>
+        <div class="chips"><span class="chip on">全部</span><span class="chip">待拍板 1</span><span class="chip">执行中 1</span><span class="chip">待验收 1</span><span class="chip">待收尾 0</span><span class="chip">已完成 1</span><span class="chip">已取消 13</span></div>
+        <div class="taskrow" onclick="go('task')"><div class="t"><b>会员积分体系设计</b><span>aipa-workbench · L2 · 付费复审 · 来自 Hub</span></div><span class="tag warn">待拍板</span></div>
+        <div class="taskrow" onclick="go('task')"><div class="t"><b>把资料整理成对比表</b><span>aipa-workbench · L1 · JUN · 62%</span></div><span class="tag ok">执行中</span></div>
+        <div class="taskrow" onclick="go('task')"><div class="t"><b>表白网页 · 彩蛋检查</b><span>aipa-workbench · L1 · JUN · 176 步</span></div><span class="tag warn">待验收</span></div>
+        <div class="taskrow" onclick="go('task')"><div class="t"><b>云桥接验证</b><span>aipa-workbench · L1 · JUN · 已收尾</span></div><span class="tag">已完成</span></div>
+        <div class="taskrow" onclick="go('task')"><div class="t"><b>4G 外网拍板测试</b><span>aipa-workbench · L2 · 已取消</span></div><span class="tag">已取消</span></div>
+      </section>
+
+      <!-- 任务详情 -->
+      <section class="screen" data-screen="task">
+        <div class="pagehead"><div><h2>表白网页 · 彩蛋检查</h2><div class="sub">wb-20261130-5fee · aipa-workbench · L1 · JUN</div></div><div class="right"><span class="tag warn">待验收</span><button class="btn">重新排队</button><button class="btn danger">取消</button></div></div>
+        <div class="grid">
+          <div class="col">
+            <section class="panel"><h3>需求</h3><p style="margin:0;font-size:12px">制作一个表白的网页，需要有小彩蛋。</p><div class="row"><span class="tag">人工</span><div class="t"><b>由我在任务详情里确认</b><span>单文件可打开 · 彩蛋存在</span></div></div></section>
+            <section class="panel"><h3>验收检查 <span>1 条</span></h3><div class="row"><span class="tag ok">通过</span><div class="t"><b>a1 · 文件存在且能打开</b><span>exit 0 · 49ms · echo ok</span></div></div><pre style="white-space:pre-wrap;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:9px;color:#cfe3d6;margin:7px 0 0">ok</pre></section>
+            <section class="panel"><h3>执行步骤 <span>176 步 · 34m</span></h3><div class="row"><span class="tag">ex-4</span><div class="t"><b>native · done · 09:40</b><span>读取文件 → 写页面 → 截图检查 → 修布局</span></div></div><details style="font-size:9px;color:var(--muted);margin-top:7px"><summary>思考过程（折叠）</summary><div class="row"><div class="t"><span>Mobile looks mostly good, but intro starts at y295…</span></div></div></details></section>
+            <section class="panel"><h3>台账</h3><div class="row"><span class="tag">09:40</span><div class="t"><b>user · 创建</b><span>来自 Hub 会话</span></div></div><div class="row"><span class="tag">09:41</span><div class="t"><b>executor · executed</b><span>已完成单文件表白网页</span></div></div><div class="row"><span class="tag">09:43</span><div class="t"><b>verifier · checked</b><span>pass:a1</span></div></div></section>
+          </div>
+          <div class="col">
+            <section class="panel"><h3>下一步</h3><p class="muted" style="margin:0 0 8px">自动验收已通过，等你确认。</p><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn primary" onclick="toast('已收尾（示意）')">完成</button><button class="btn">退回重做</button><button class="btn">应用产物</button></div></section>
+            <section class="panel"><h3>产物 <span>2 个</span></h3><div class="row"><span class="tag">HTML</span><div class="t"><b>confession.html</b><span>72KB · sha 6623…</span></div><span class="tag ok">预览</span></div><div class="row"><span class="tag">DIFF</span><div class="t"><b>patch.diff</b><span>10 行 · 未应用</span></div><span class="tag">查看</span></div></section>
+            <section class="panel"><h3>执行器</h3><div class="row"><span class="tag ok">AG</span><div class="t"><b>家里电脑 · JUN</b><span>在线 · 沙盘 · 任务完成后回收</span></div></div></section>
+            <section class="panel"><h3>来自</h3><div class="row"><span class="tag">HUB</span><div class="t"><b>会话 #a31f</b><span>“帮我做一个表白网页…”</span></div><span class="tag">打开</span></div></section>
+          </div>
+        </div>
+      </section>
+
+      <!-- 决策收件箱 -->
+      <section class="screen" data-screen="decisions">
+        <div class="pagehead"><div><h2>决策收件箱</h2><div class="sub">只放等你拍板的事，按风险与等待时间排序</div></div><div class="right"><span class="tag warn">1 件</span></div></div>
+        <div class="list-item"><div class="body"><b>会员积分体系设计</b><p>推荐：先做最小兑换闭环，不做等级体系 · 把握 82%</p><p style="color:#f2c9c9">反方：兑换率低于 3%，积分会变成负债。</p><span>aipa-workbench · L2 · 等了 5 分钟 · 来自 Hub</span></div><span class="tag warn">去拍板</span></div>
+        <div class="list-item"><div class="body"><b>把资料整理成对比表</b><p>推荐：先出 10 行核心对比，不做全量</p><p style="color:#f2c9c9">反方：10 行可能漏掉你真正关心的维度。</p><span>aipa-workbench · L1 · 等了 2 小时</span></div><span class="tag warn">去拍板</span></div>
+        <div class="panel" style="margin-top:12px"><h3>没有更多</h3><p class="muted" style="margin:0">清空后，这里会显示“今天没有等你拍板的事”。</p></div>
+      </section>
+
+      <!-- 决策卡详情 -->
+      <section class="screen" data-screen="decide">
+        <div class="decision">
+          <div class="head"><div><h2>会员积分体系设计</h2><div class="muted" style="font-size:9px">aipa-workbench · L2 · work · 来自 Hub 会话</div></div><span class="tag warn" style="margin-left:auto">待拍板</span></div>
+          <div class="meta"><span class="tag">把握 82%</span><span class="tag">代价 半天</span><span class="tag">可回滚</span></div>
+          <div class="block"><div class="label">推荐</div><div class="big">先做最小兑换闭环，不做等级体系</div><div class="bar" style="margin-top:7px"><i style="width:82%"></i></div></div>
+          <div class="block badblock"><div class="label" style="color:#ffb3b3">反方</div>如果兑换率低于 3%，积分会变成负债；先算清成本再上线。</div>
+          <div class="block"><div class="label">已排除</div><div style="font-size:10px;line-height:1.8">· 全量等级体系：周期太长<br>· 只写文档：不解决问题</div></div>
+          <div class="block"><div class="label">什么会改变结论</div><div style="font-size:10px;color:#f2d5a8">如果本月兑换率已经低于 3%，就改为先做成本测算。</div></div>
+          <div class="block"><div class="label">关联</div><div style="font-size:10px">3 个产物 · 1 次付费复审 · 2 条验收命令</div></div>
+          <div class="actions"><button class="btn danger">取消任务</button><button class="btn">暂缓</button><button class="btn primary" onclick="toast('已接受，任务继续（示意）')">接受，继续</button></div>
+        </div>
+      </section>
+
+      <!-- 执行器 -->
+      <section class="screen" data-screen="executors">
+        <div class="pagehead"><div><h2>执行器</h2><div class="sub">每台电脑一个 daemon；手机选择派给哪台</div></div><div class="right"><span class="tag ok">1 在线</span><button class="btn">＋ 接入设备</button></div></div>
+        <div class="grid">
+          <div class="col">
+            <section class="panel"><h3>家里电脑 <span>主设备</span></h3><div class="row"><span class="tag ok">AG</span><div class="t"><b>JUN · Jun</b><span>code/doc · 沙盘 · 负载 1 · 最后心跳 3s 前</span></div><span class="tag ok">在线</span></div><div class="row"><span class="tag">能力</span><div class="t"><b>code / doc</b><span>DSH ACP · 沙盘 worktree · 自动验收</span></div></div><div class="row"><span class="tag">当前</span><div class="t"><b>把资料整理成对比表</b><span>wb-20261130-… · 62%</span></div><span class="tag">查看</span></div></section>
+            <section class="panel"><h3>公司电脑 <span>未接入</span></h3><div class="row"><span class="tag">AG</span><div class="t"><b>未注册</b><span>安装 Workbench daemon 后出现在这里</span></div><span class="tag">安装说明</span></div></section>
+          </div>
+          <div class="col">
+            <section class="panel"><h3>路由规则</h3><p class="muted" style="margin:0">默认按能力 + 在线 + 负载选设备；你可以固定某台，或让工作台自动选。</p><div class="row"><span class="tag">code</span><div class="t"><b>JUN 优先</b><span>本地仓库、依赖、沙盘都在这里</span></div></div><div class="row"><span class="tag">doc</span><div class="t"><b>任意在线</b><span>低负载优先</span></div></div></section>
+            <section class="panel"><h3>安全</h3><div class="row"><span class="tag">TOKEN</span><div class="t"><b>设备令牌</b><span>可撤销；与 Passkey 分离</span></div><span class="tag">撤销</span></div><div class="row"><span class="tag">SANDBOX</span><div class="t"><b>默认沙盘</b><span>应用产物需你确认</span></div></div></section>
+          </div>
+        </div>
+      </section>
+
+      <!-- 风险哨兵 -->
+      <section class="screen" data-screen="risks">
+        <div class="pagehead"><div><h2>风险哨兵</h2><div class="sub">5 条确定性规则；每条都能从任务字段解释</div></div><div class="right"><span class="tag warn">1 条</span></div></div>
+        <div class="list-item"><div class="body"><b>“资料整理”失败 2 次</b><p>重复失败：已自动升级到强模型；再失败会停并通知你。</p><span>wb-… · 规则 repeat-failure · 更新于 2 分钟前</span></div><span class="tag warn">高</span></div>
+        <div class="list-item"><div class="body"><b>审批等待 2 小时</b><p>“资料对比表”方案仍在等你拍板。</p><span>wb-… · 规则 approval-waiting · 更新于 2 小时前</span></div><span class="tag">中</span></div>
+        <div class="panel" style="margin-top:12px"><h3>规则</h3><div class="row"><span class="tag">1</span><div class="t"><b>执行中超时</b><span>running 且 30 分钟没更新</span></div><span class="tag">高</span></div><div class="row"><span class="tag">2</span><div class="t"><b>拍板等待过久</b><span>awaiting-approval 超过 12 小时</span></div><span class="tag">中</span></div><div class="row"><span class="tag">3</span><div class="t"><b>任务阻塞</b><span>blocked</span></div><span class="tag">高</span></div><div class="row"><span class="tag">4</span><div class="t"><b>重复失败</b><span>failures ≥ 2</span></div><span class="tag">中</span></div><div class="row"><span class="tag">5</span><div class="t"><b>不可逆待拍板</b><span>decision.irreversible = true</span></div><span class="tag">高</span></div></section>
+      </section>
+
+      <!-- 理解债 -->
+      <section class="screen" data-screen="debt">
+        <div class="pagehead"><div><h2>理解债</h2><div class="sub">没真正理解的事，记下来，每周还一笔</div></div><div class="right"><span class="tag">2 笔未还</span></div></div>
+        <div class="kpis" style="grid-template-columns:repeat(3,1fr)"><div class="kpi"><b>2</b><span>未还</span></div><div class="kpi"><b>5</b><span>累计记下</span></div><div class="kpi"><b>3</b><span>已还</span></div></div>
+        <div class="grid" style="margin-top:12px">
+          <div class="col">
+            <section class="panel"><h3>记一笔 / 还一笔</h3><div class="form"><textarea placeholder="哪件事你还没真正理解？或这次补上了什么？"></textarea><div class="row2"><select><option>work</option><option>life</option></select><button class="btn primary">记下理解债</button></div></div></section>
+            <section class="panel"><h3>记录</h3><div class="row"><span class="tag warn">记下</span><div class="t"><b>工作台的任务状态机为什么这样设计</b><span>12-01 · work</span></div></div><div class="row"><span class="tag ok">已还</span><div class="t"><b>补了状态机测试</b><span>11-29 · work</span></div></div></section>
+          </div>
+          <div class="col">
+            <section class="panel"><h3>周复盘（30 分钟）</h3><p class="muted" style="margin:0 0 6px">1. 这周哪些东西“能跑但我说不清为什么”？<br>2. 哪笔债其实可以删掉，而不是还？<br>3. 下周只还一笔，选哪一笔？</p><div style="font-size:24px;font-family:var(--mono);color:var(--green2)">30:00</div><div style="display:flex;gap:6px;margin-top:6px"><button class="btn primary">开始</button><button class="btn">重置</button></div></section>
+            <section class="panel"><h3>降速规则</h3><p class="muted" style="margin:0">未还债 &gt; 0 时，自动执行降速 20%；连续两周不还，L2 任务默认改为先拍板。</p></section>
+          </div>
+        </div>
+      </section>
+
+      <!-- 台账 -->
+      <section class="screen" data-screen="ledger">
+        <div class="pagehead"><div><h2>台账</h2><div class="sub">只增不改；按任务、动作、时间过滤</div></div><div class="right"><span class="tag">94 条</span><button class="btn">导出</button></div></div>
+        <div class="filters"><input placeholder="搜任务 / 结果"><select><option>全部动作</option><option>拍板</option><option>执行</option><option>验收</option></select><select><option>最近 7 天</option><option>今天</option></select></div>
+        <table><thead><tr><th>时间</th><th>任务</th><th>角色</th><th>动作</th><th>结果</th></tr></thead><tbody>
+          <tr><td>09:43:50</td><td>表白网页</td><td>你</td><td>收尾</td><td>awaiting-close → done</td></tr>
+          <tr><td>09:41:05</td><td>表白网页</td><td>验收</td><td>验收</td><td>pass:a1</td></tr>
+          <tr><td>09:40:45</td><td>表白网页</td><td>执行器</td><td>执行</td><td>已完成单文件表白网页</td></tr>
+          <tr><td>09:40:39</td><td>表白网页</td><td>工作台</td><td>派单</td><td>agent JUN claimed</td></tr>
+          <tr><td>09:40:37</td><td>表白网页</td><td>你</td><td>创建</td><td>来自 Hub 会话</td></tr>
+          <tr><td>09:28:12</td><td>决策：积分体系</td><td>工作台</td><td>挑战</td><td>先做最小兑换闭环</td></tr>
+        </tbody></table>
+        <p class="muted" style="margin-top:10px">台账不能编辑、不能删除；导出为 JSONL。</p>
+      </section>
+
+      <!-- 产物查看 -->
+      <section class="screen" data-screen="artifact">
+        <div class="pagehead"><div><h2>confession.html</h2><div class="sub">HTML · 72KB · sha256 66231ca0… · 任务 wb-20261130-5fee</div></div><div class="right"><button class="btn">下载</button><button class="btn primary">在电脑打开</button></div></div>
+        <div class="grid">
+          <div class="col"><section class="panel"><h3>预览</h3><div class="artifact-preview">这里渲染 HTML / 图片 / PDF 第一页<br><span style="font-size:9px">手机默认只看预览，原文件按需拉取</span></div></section></div>
+          <div class="col"><section class="panel"><h3>元数据</h3><div class="row"><span class="tag">SIZE</span><div class="t"><b>72,551 bytes</b></div></div><div class="row"><span class="tag">SHA</span><div class="t"><b class="mono" style="font-size:9px">66231ca0…</b><span>可用于核对是否被改</span></div></div><div class="row"><span class="tag">SOURCE</span><div class="t"><b>家里电脑 · JUN</b><span>沙盘产物</span></div></div></section><section class="panel"><h3>动作</h3><button class="btn" style="width:100%;margin-top:5px">应用 patch.diff</button><button class="btn" style="width:100%;margin-top:5px">在电脑打开</button><p class="muted" style="margin:8px 0 0">应用/下载都要登录；链接短时有效。</p></section></div>
+        </div>
+      </section>
+
+      <!-- 设置 -->
+      <section class="screen" data-screen="settings">
+        <div class="pagehead"><div><h2>设置</h2><div class="sub">安全、通知、数据、空间</div></div></div>
+        <div class="grid">
+          <div class="col">
+            <section class="panel"><h3>安全</h3><div class="switch"><span class="track"></span><b>5 分钟无操作自动锁定</b></div><div class="switch"><span class="track"></span><b>切到后台立刻模糊</b></div><div class="switch"><span class="track"></span><b>通知内容脱敏</b></div><div class="switch"><span class="track off"></span><b>允许密码登录（兜底）</b></div><div class="row" style="margin-top:9px"><span class="tag ok">PASSKEY</span><div class="t"><b>已注册 1 把</b><span>iPhone · 2026-11-29</span></div><span class="tag">管理</span></div><div class="row"><span class="tag">PASSWORD</span><div class="t"><b>未设置</b><span>建议设置，作为新设备恢复</span></div><span class="tag">设置</span></div></section>
+            <section class="panel"><h3>会话</h3><div class="row"><span class="tag ok">当前</span><div class="t"><b>家里电脑 · JUN</b><span>Safari · 2026-12-01 09:43</span></div><span class="tag">撤销</span></div><div class="row"><span class="tag">其他</span><div class="t"><b>iPhone · Safari</b><span>最后活动 11-30 23:14</span></div><span class="tag">撤销</span></div></section>
+          </div>
+          <div class="col">
+            <section class="panel"><h3>通知</h3><div class="switch"><span class="track"></span><b>待拍板推企业微信</b></div><div class="switch"><span class="track"></span><b>完成/失败推送</b></div><div class="switch"><span class="track off"></span><b>每日摘要</b></div><p class="muted" style="margin:8px 0 0">入口：https://www.aipa-ai.cloud:8443</p></section>
+            <section class="panel"><h3>数据</h3><div class="row"><span class="tag ok">备份</span><div class="t"><b>今天 03:20 · 27KB</b><span>保留 14 份 · 同盘</span></div><span class="tag">恢复</span></div><div class="row"><span class="tag warn">异地</span><div class="t"><b>未配置</b><span>建议推到对象存储</span></div><span class="tag">配置</span></div></section>
+            <section class="panel"><h3>空间</h3><div class="row"><span class="tag">WORK</span><div class="t"><b>云上实例</b><span>任务/台账/产物</span></div></div><div class="row"><span class="tag">LIFE</span><div class="t"><b>家里实例</b><span>未启用双库</span></div><span class="tag">设计</span></div></section>
+          </div>
+        </div>
+      </section>
+
+      <!-- 进化 -->
+      <section class="screen" data-screen="evolution">
+        <div class="pagehead"><div><h2>进化</h2><div class="sub">每周 scout，提案需你批准；克隆体先试，不自由改自己</div></div><div class="right"><span class="tag">本周预算 5%</span></div></div>
+        <div class="list-item"><div class="body"><b>提案 01 · Hub `/task` 入口</b><p>SoduWork 证明“对话→任务”比新开 App 更顺；预计减少 3 步操作。</p><span>来源：竞品分析 ·  effort 3 天 · 风险低 · 状态：等你批</span></div><span class="tag warn">待批准</span></div>
+        <div class="list-item"><div class="body"><b>提案 02 · 产物预览层</b><p>手机只看 manifest + 缩略图，原文件按需拉；解决移动端查阅。</p><span>来源：用户反馈 · effort 1 周 · 风险中 · 状态：沙箱实验</span></div><span class="tag ok">实验中</span></div>
+        <div class="list-item"><div class="body"><b>提案 03 · 未还债降速</b><p>未还债 &gt; 0 时自动执行降速 20%；两周不还，L2 先拍板。</p><span>来源：理解债复盘 · effort 2 天 · 风险低 · 状态：已采纳</span></div><span class="tag ok">已采纳</span></div>
+        <div class="panel" style="margin-top:12px"><h3>免疫系统</h3><p class="muted" style="margin:0">认证、台账只增、闸门、数据边界不可自改；克隆体在 VM 中运行，实验后销毁；晋升需你 + 独立裁判双签。</p></section>
+      </section>
+
+      <!-- Hub 任务卡片 -->
+      <section class="screen" data-screen="hub">
+        <div class="pagehead"><div><h2>Hub 会话里的任务卡片</h2><div class="sub">日常不离开 Hub；只有需要深工作时才进工作台</div></div></div>
+        <div style="max-width:620px;margin:0 auto">
+          <div class="row" style="display:block"><span class="tag">你</span><p style="margin:5px 0 0;font-size:11px">把刚才聊的积分体系整理成一张对比表，顺便标一下风险。</p></div>
+          <div class="row" style="display:block"><span class="tag ok">Hub</span><p style="margin:5px 0 0;font-size:11px">先给你一版速答：A 方案轻、B 方案全、C 方案稳…</p></div>
+          <div class="panel" style="margin-top:10px;border-color:rgba(61,220,151,.3);background:radial-gradient(300px 120px at 0 0,rgba(61,220,151,.12),transparent 60%),#101b15">
+            <div style="display:flex;align-items:center;gap:7px"><span class="tag ok">工作台</span><span class="tag">wb-20261201-a31f</span><span class="tag warn" style="margin-left:auto">待拍板</span></div>
+            <b style="display:block;font-size:12px;margin:7px 0 3px">资料对比表 · 已生成 12 行</b>
+            <div class="muted">产物：资料对比表.xlsx · 风险：2 条</div>
+            <div style="display:flex;gap:6px;margin-top:8px"><button class="btn" onclick="go('artifact')">预览产物</button><button class="btn" onclick="go('task')">查看任务</button><button class="btn primary" onclick="toast('已接受（示意）')">通过</button></div>
+          </div>
+          <p class="muted" style="margin-top:10px">结果同时写回 AIPA：任务摘要、拍板记录、产物链接。</p>
+        </div>
+      </section>
+
+      <!-- 终端形态 -->
+      <section class="screen" data-screen="surfaces">
+        <div class="pagehead"><div><h2>终端形态</h2><div class="sub">同一能力，不同终端只拿自己需要的字段</div></div></div>
+        <div class="surface-tabs" id="surfaceTabs"><button class="on" data-surface="desktop">桌面</button><button data-surface="mobile">手机</button><button data-surface="ambient">环境屏</button><button data-surface="watch">手表</button></div>
+        <div class="surface on" data-surface-panel="desktop"><div class="panel"><h3>桌面工作台</h3><p class="muted">驾驶舱 + 任务详情 + 产物检查器 + 终端；适合深工作。就是前面这些页面。</p></div></div>
+        <div class="surface" data-surface-panel="mobile"><div class="phone"><div class="notch"></div><h4>今天</h4><div class="sub">1 件待拍板 · 1 件执行中</div><div class="pcard" style="border-color:rgba(240,179,91,.3)"><b>会员积分体系设计</b><span>反方：兑换率会崩 · 代价：半天</span><div style="display:flex;gap:5px;margin-top:6px"><span class="tag">暂缓</span><span class="tag ok">接受</span></div></div><div class="pcard"><b>把资料整理成对比表</b><span>执行中 · 62%</span></div><div class="pcard"><b>表白网页</b><span>待验收 · 2 个产物</span></div></div></div>
+        <div class="surface" data-surface-panel="ambient"><div class="ambient"><div class="muted" style="font-size:9px">AIPA · 环境屏</div><div class="big">1</div><div class="muted">件待你拍板</div><div style="margin-top:10px;font-size:10px">执行中 1 · 今日完成 1</div><div style="margin-top:6px;font-size:10px;color:var(--green2)">家里电脑 · 在线</div><div style="margin-top:6px;font-size:9px;color:var(--muted)">按一下：查看 / 批准 / 拒绝</div></div></div>
+        <div class="surface" data-surface-panel="watch"><div class="watch"><div class="muted" style="font-size:7px">AIPA</div><b>待拍板 1</b><span>会员积分体系</span><div class="btn">批准</div><div class="btn" style="border-color:rgba(255,143,143,.4);color:#ffb3b3">拒绝</div></div></div>
+        <div class="panel" style="margin-top:12px"><h3>各自能做什么</h3><table><thead><tr><th>终端</th><th>能</th><th>不能</th></tr></thead><tbody><tr><td>桌面</td><td>全部页面、终端、diff、产物</td><td>无</td></tr><tr><td>手机</td><td>拍板、进度、预览、语音</td><td>完整仓库、IDE</td></tr><tr><td>环境屏</td><td>常驻看板、一键批准</td><td>深工作、长文本</td></tr><tr><td>手表</td><td>通知、批准/拒绝、语音</td><td>产物、完整卡片、收尾</td></tr></tbody></table></div>
+      </section>
+
+      <!-- 派单弹层占位屏（实际用弹层） -->
+    </div>
+  </main>
+</div>
+
+<!-- 页面索引 -->
+<div class="drawer" id="indexDrawer">
+  <h3>页面索引 <button class="close" id="indexClose" style="float:right;all:unset;cursor:pointer;color:var(--muted)">×</button></h3>
+  <div class="muted">入口与责任</div>
+  <a href="#/login">登录 / 锁屏</a>
+  <a href="#/dashboard">指挥中心</a>
+  <a href="#/tasks">任务列表</a>
+  <a href="#/task">任务详情</a>
+  <a href="#/decisions">决策收件箱</a>
+  <a href="#/decide">决策卡（拍板页）</a>
+  <div class="muted">执行与责任</div>
+  <a href="#/executors">执行器</a>
+  <a href="#/risks">风险哨兵</a>
+  <a href="#/debt">理解债</a>
+  <a href="#/ledger">台账</a>
+  <a href="#/artifact">产物查看</a>
+  <div class="muted">系统与形态</div>
+  <a href="#/evolution">进化提案</a>
+  <a href="#/settings">设置 / 安全</a>
+  <a href="#/hub">Hub 任务卡片</a>
+  <a href="#/surfaces">终端形态</a>
+</div>
+
+<!-- 派单 -->
+<div class="modal" id="composeModal">
+  <div class="sheet">
+    <button class="close" id="composeClose">×</button>
+    <h3>派个活</h3>
+    <div class="form">
+      <textarea id="composeText" placeholder="一句话说清楚要做什么，越具体越好。例：把刚才 Hub 里聊的积分方案整理成对比表"></textarea>
+      <details><summary>更多设置（项目 / 闸门 / 验收）</summary><div class="row2"><select><option>L1 · 本地改动</option><option>L2 · 不可逆/对外</option></select><input value="aipa-workbench"></div><div class="row2"><select><option>验收：我自己确认</option><option>验收：npm test</option><option>验收：node --test</option></select><select><option>派给：自动选设备</option><option>派给：家里电脑 JUN</option></select></div></details>
+      <p class="muted" style="margin:8px 0 0">派出后 JUN 会自动领取；不填验收就由你在任务页确认。</p>
+      <div class="actions"><button class="btn" id="composeCancel">取消</button><button class="btn primary" id="composeCreate">派出去</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const titles = {
+    login:['登录',''], dashboard:['指挥中心','1 件需要你，其他在跑'], tasks:['任务','全部任务与筛选'],
+    task:['任务详情','状态、验收、产物、台账'], decisions:['决策收件箱','只放等你拍板的事'], decide:['拍板','决策卡详情'],
+    executors:['执行器','设备、能力、负载'], risks:['风险哨兵','5 条确定性规则'], debt:['理解债','没真正理解的事'],
+    ledger:['台账','只增不改'], artifact:['产物','预览与元数据'], settings:['设置','安全、通知、数据、空间'],
+    evolution:['进化','提案、实验、采纳'], hub:['Hub 任务卡片','日常不离开 Hub'], surfaces:['终端形态','桌面 / 手机 / 环境屏 / 手表']
+  };
+  function routeName(){ const h = location.hash.replace(/^#\//,''); return h || 'dashboard'; }
+  function go(name){ location.hash = '#/' + name; }
+  function render(){
+    const name = routeName();
+    for (const screen of document.querySelectorAll('.screen')) screen.classList.toggle('on', screen.dataset.screen === name);
+    for (const link of document.querySelectorAll('#nav a')) link.classList.toggle('on', link.dataset.route === name);
+    const meta = titles[name] || ['工作台',''];
+    document.getElementById('crumb').textContent = '工作台';
+    document.getElementById('crumbSub').textContent = meta[0] + ' · ' + meta[1];
+    document.body.classList.toggle('auth', name === 'login');
+    window.scrollTo(0,0);
+  }
+  window.addEventListener('hashchange', render);
+  render();
+
+  const drawer = document.getElementById('indexDrawer');
+  document.getElementById('indexBtn').onclick = () => drawer.classList.add('on');
+  document.getElementById('indexClose').onclick = () => drawer.classList.remove('on');
+  drawer.querySelectorAll('a').forEach(a => a.addEventListener('click', () => drawer.classList.remove('on')));
+
+  const modal = document.getElementById('composeModal');
+  function openCompose(){ modal.classList.add('on'); setTimeout(()=>document.getElementById('composeText').focus(),50); }
+  function closeCompose(){ modal.classList.remove('on'); }
+  document.getElementById('composeBtn').onclick = openCompose;
+  document.getElementById('composeClose').onclick = closeCompose;
+  document.getElementById('composeCancel').onclick = closeCompose;
+  document.getElementById('composeCreate').onclick = () => { closeCompose(); toast('已派出（示意）：JUN 会自动领取'); };
+  modal.addEventListener('click', e => { if (e.target === modal) closeCompose(); });
+
+  let toastTimer;
+  function toast(text){ const el = document.getElementById('toast'); el.textContent = text; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(()=>el.classList.remove('show'), 2200); }
+
+  const tabs = document.getElementById('surfaceTabs');
+  tabs.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    tabs.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('[data-surface-panel]').forEach(p => p.classList.toggle('on', p.dataset.surfacePanel === b.dataset.surface));
+  });
+</script>
+</body>
+</html>
