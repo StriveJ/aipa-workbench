@@ -106,6 +106,9 @@ function prepareWorkspace() {
     cwd: dir,
     sandbox: true,
     cleanup() {
+      // Remove the junction first: letting `git worktree remove` recurse into it can delete the
+      // main checkout's node_modules on Windows.
+      try { execFileSync('cmd.exe', ['/c', 'rmdir', join(dir, 'node_modules')], { stdio: 'ignore' }); } catch { /* no junction */ }
       try { execFileSync('git', ['-C', cwd, 'worktree', 'remove', '--force', dir], { stdio: 'ignore', timeout: 30_000 }); } catch { /* best effort */ }
     },
   };

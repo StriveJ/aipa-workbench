@@ -8,7 +8,7 @@ const TYPES = {
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
 };
-const ALLOWED = new Set(['/index.html', '/app.js', '/style.css', '/decide.html', '/decide.js', '/decide.css', '/login.html', '/login.js', '/setup.html', '/setup.js', '/dash.html', '/dash.js', '/dash.css', '/inbox.html', '/inbox.js', '/task.html', '/task.js', '/tasks.html', '/tasks.js', '/risks.html', '/risks.js', '/debt.html', '/debt.js']);
+const ALLOWED = new Set(['/index.html', '/app.js', '/style.css', '/decide.html', '/decide.js', '/decide.css', '/login.html', '/login.js', '/setup.html', '/setup.js', '/dash.html', '/dash.js', '/dash.css', '/inbox.html', '/inbox.js', '/task.html', '/task.js', '/tasks.html', '/tasks.js', '/executors.html', '/executors.js', '/risks.html', '/risks.js', '/debt.html', '/debt.js']);
 
 export function serveStatic({ webDir }) {
   return function tryServe(req, res) {
@@ -23,6 +23,7 @@ export function serveStatic({ webDir }) {
       : url.pathname === '/inbox' ? '/inbox.html'
       : url.pathname === '/task' ? '/task.html'
       : url.pathname === '/tasks' ? '/tasks.html'
+      : url.pathname === '/executors' ? '/executors.html'
       : url.pathname === '/debt-review' ? '/debt.html'
       : url.pathname === '/risk-sentinel' ? '/risks.html'
       : url.pathname;
