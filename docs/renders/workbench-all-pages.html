@@ -31,13 +31,19 @@
   .topbar h1{font-size:15px;margin:0}
   .topbar .sub{font-size:9px;color:var(--muted);margin-left:2px}
   .topbar .right{margin-left:auto;display:flex;gap:6px;align-items:center}
-  .btn{font-size:10px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--panel);color:var(--ink);cursor:pointer}
-  .btn:hover{border-color:rgba(61,220,151,.35)}
+  .btn{font-size:10px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--panel);color:var(--ink);cursor:pointer;transition:transform .14s ease,border-color .14s ease,background .14s ease}
+  .btn:hover{border-color:rgba(61,220,151,.35);transform:translateY(-1px)}
+  .btn:active{transform:translateY(0)}
   .btn.primary{background:linear-gradient(135deg,var(--green),#2aa877);border:0;color:#04231a;font-weight:800}
+  .btn.primary:hover{filter:brightness(1.05)}
   .btn.danger{color:#ffb3b3;border-color:rgba(255,143,143,.3)}
   .screens{padding:18px 20px 40px;flex:1}
   .screen{display:none;max-width:1220px;margin:0 auto}
-  .screen.on{display:block}
+  .screen.on{display:block;animation:screenIn .2s ease-out}
+  @keyframes screenIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+  @keyframes popIn{from{opacity:0;transform:scale(.985) translateY(6px)}to{opacity:1;transform:none}}
+  :focus-visible{outline:2px solid rgba(61,220,151,.65);outline-offset:2px}
+  select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,#8aa79a 50%),linear-gradient(135deg,#8aa79a 50%,transparent 50%);background-position:calc(100% - 13px) 50%,calc(100% - 9px) 50%;background-size:4px 4px,4px 4px;background-repeat:no-repeat;padding-right:24px!important}
   .pagehead{display:flex;align-items:flex-start;gap:10px;margin-bottom:14px}
   .pagehead h2{font-size:20px;margin:0}
   .pagehead .sub{font-size:10px;color:var(--muted);margin-top:3px}
@@ -79,8 +85,8 @@
   th{color:var(--muted);font-weight:600;font-size:8.5px;text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);letter-spacing:.4px}
   td{padding:8px;border-bottom:1px solid rgba(140,190,160,.07);vertical-align:top}
   tr:hover td{background:rgba(61,220,151,.025)}
-  .taskrow{display:flex;align-items:center;gap:9px;padding:9px 10px;border:1px solid var(--line);border-radius:11px;margin-bottom:6px;background:rgba(255,255,255,.015);cursor:pointer}
-  .taskrow:hover{border-color:rgba(61,220,151,.3)}
+  .taskrow{display:flex;align-items:center;gap:9px;padding:9px 10px;border:1px solid var(--line);border-radius:11px;margin-bottom:6px;background:rgba(255,255,255,.015);cursor:pointer;transition:border-color .14s ease,transform .14s ease,background .14s ease}
+  .taskrow:hover{border-color:rgba(61,220,151,.3);transform:translateY(-1px);background:rgba(61,220,151,.025)}
   .taskrow .t{flex:1;min-width:0}
   .taskrow .t b{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .taskrow .t span{font-size:8.5px;color:var(--muted)}
@@ -139,9 +145,10 @@
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
   .modal{position:fixed;inset:0;background:rgba(3,8,6,.72);backdrop-filter:blur(6px);z-index:60;display:none;place-items:center;padding:16px}
   .modal.on{display:grid}
-  .sheet{width:min(520px,100%);background:linear-gradient(180deg,#142019,#0d1511);border:1px solid rgba(140,190,160,.22);border-radius:17px;padding:15px}
-  .sheet h3{margin:0 0 9px;font-size:13px}
-  .sheet .close{position:relative;float:right;all:unset;cursor:pointer;color:var(--muted);font-size:18px;line-height:1}
+  .sheet{width:min(520px,100%);background:linear-gradient(180deg,#142019,#0d1511);border:1px solid rgba(140,190,160,.22);border-radius:17px;padding:15px;animation:popIn .18s ease-out}
+  .sheet-head{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+  .sheet-head h3{margin:0;font-size:13px}
+  .sheet .close{margin-left:auto;all:unset;cursor:pointer;color:var(--muted);font-size:18px;line-height:1;padding:0 3px}
   .sheet details{font-size:9px;color:var(--muted);margin-top:8px}
   .sheet details .row2{margin-top:7px}
   .sheet .actions{display:flex;justify-content:flex-end;gap:6px;margin-top:11px}
@@ -151,6 +158,15 @@
   .drawer a{display:block;padding:8px 7px;border-radius:8px;font-size:10px;color:#c6d8cd}
   .drawer a:hover{background:rgba(61,220,151,.06)}
   .drawer .muted{margin:8px 0 4px}
+  .palette{position:fixed;inset:0;background:rgba(3,8,6,.66);backdrop-filter:blur(5px);z-index:65;display:none;place-items:start center;padding:14vh 16px 16px}
+  .palette.on{display:grid}
+  .palette-box{width:min(560px,100%);background:#0e1813;border:1px solid rgba(140,190,160,.25);border-radius:14px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5);animation:popIn .16s ease-out}
+  .palette-box input{width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);padding:14px 16px;font-size:13px;outline:none}
+  .palette-list{padding:6px;max-height:300px;overflow:auto}
+  .palette-list a{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;font-size:11px;color:#c6d8cd}
+  .palette-list a:hover,.palette-list a.on{background:rgba(61,220,151,.09);color:var(--green2)}
+  .palette-list span{margin-left:auto;font-size:8px;color:var(--muted)}
+  @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
   .artifact-preview{min-height:260px;border:1px solid var(--line);border-radius:12px;background:#08100c;display:grid;place-items:center;color:var(--muted);font-size:11px;text-align:center;padding:20px}
   .empty{color:var(--muted);font-size:10px;padding:18px 0;text-align:center}
   body.auth .rail,body.auth .topbar{display:none}
@@ -213,6 +229,7 @@
       <h1 id="crumb">指挥中心</h1><span class="sub" id="crumbSub">1 件需要你，其他在跑</span>
       <div class="right">
         <span class="tag">v1.37</span>
+        <button class="btn" id="paletteBtn">⌘K 搜索</button>
         <button class="btn" id="indexBtn">页面索引</button>
         <button class="btn primary" id="composeBtn">＋ 派单</button>
       </div>
@@ -487,13 +504,26 @@
 <!-- 派单 -->
 <div class="modal" id="composeModal">
   <div class="sheet">
-    <button class="close" id="composeClose">×</button>
-    <h3>派个活</h3>
+    <div class="sheet-head"><h3>派个活</h3><button class="close" id="composeClose">×</button></div>
     <div class="form">
       <textarea id="composeText" placeholder="一句话说清楚要做什么，越具体越好。例：把刚才 Hub 里聊的积分方案整理成对比表"></textarea>
       <details><summary>更多设置（项目 / 闸门 / 验收）</summary><div class="row2"><select><option>L1 · 本地改动</option><option>L2 · 不可逆/对外</option></select><input value="aipa-workbench"></div><div class="row2"><select><option>验收：我自己确认</option><option>验收：npm test</option><option>验收：node --test</option></select><select><option>派给：自动选设备</option><option>派给：家里电脑 JUN</option></select></div></details>
       <p class="muted" style="margin:8px 0 0">派出后 JUN 会自动领取；不填验收就由你在任务页确认。</p>
       <div class="actions"><button class="btn" id="composeCancel">取消</button><button class="btn primary" id="composeCreate">派出去</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="palette" id="palette">
+  <div class="palette-box">
+    <input id="paletteInput" placeholder="跳转页面或搜索任务…  (Esc 关闭)">
+    <div class="palette-list" id="paletteList">
+      <a href="#/dashboard">指挥中心 <span>G D</span></a>
+      <a href="#/tasks">任务列表 <span>G T</span></a>
+      <a href="#/decisions">决策收件箱 <span>G A</span></a>
+      <a href="#/task">表白网页 · 待验收 <span>任务</span></a>
+      <a href="#/ledger">台账 <span>G L</span></a>
+      <a href="#/settings">设置 / 安全 <span>G S</span></a>
     </div>
   </div>
 </div>
@@ -516,7 +546,7 @@
     for (const link of document.querySelectorAll('#nav a')) link.classList.toggle('on', link.dataset.route === name);
     const meta = titles[name] || ['工作台',''];
     document.getElementById('crumb').textContent = '工作台';
-    document.getElementById('crumbSub').textContent = meta[0] + ' · ' + meta[1];
+    document.getElementById('crumbSub').textContent = meta[1];
     document.body.classList.toggle('auth', name === 'login');
     window.scrollTo(0,0);
   }
@@ -546,6 +576,33 @@
     tabs.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
     document.querySelectorAll('[data-surface-panel]').forEach(p => p.classList.toggle('on', p.dataset.surfacePanel === b.dataset.surface));
   });
+
+  const palette = document.getElementById('palette');
+  const paletteInput = document.getElementById('paletteInput');
+  function openPalette(){ palette.classList.add('on'); paletteInput.value=''; filterPalette(''); setTimeout(()=>paletteInput.focus(),30); }
+  function closePalette(){ palette.classList.remove('on'); }
+  function filterPalette(q){
+    q = q.trim().toLowerCase();
+    for (const a of document.querySelectorAll('#paletteList a')) a.style.display = a.textContent.toLowerCase().includes(q) ? 'flex' : 'none';
+  }
+  document.getElementById('paletteBtn').onclick = openPalette;
+  paletteInput.addEventListener('input', () => filterPalette(paletteInput.value));
+  palette.addEventListener('click', e => { if (e.target === palette) closePalette(); });
+  document.querySelectorAll('#paletteList a').forEach(a => a.addEventListener('click', closePalette));
+
+  let lastKey = '';
+  document.addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openPalette(); return; }
+    if (e.key === 'Escape') { closePalette(); closeCompose(); drawer.classList.remove('on'); return; }
+    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement) return;
+    if (e.key === 'g') { lastKey = 'g'; return; }
+    if (lastKey === 'g') {
+      const map = { d: 'dashboard', t: 'tasks', a: 'decisions', l: 'ledger', s: 'settings', e: 'executors' };
+      if (map[e.key]) { go(map[e.key]); e.preventDefault(); }
+      lastKey = '';
+    }
+  });
+  if (new URLSearchParams(location.search).get('compose') === '1') openCompose();
 </script>
 </body>
 </html>
