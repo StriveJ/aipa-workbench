@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIPA 工作台 · 设计方案 v3</title>
+<style>
+  :root{--bg:#070d0a;--bg2:#0b1410;--panel:#101b15;--panel2:#142119;--line:rgba(140,190,160,.16);--ink:#e8f2ea;--muted:#8aa79a;--green:#3ddc97;--green2:#9df3c9;--amber:#f0b35b;--red:#ff8f8f;--blue:#7fb6ff;--radius:18px;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:radial-gradient(1000px 600px at 8% -10%,#12251b 0%,var(--bg) 55%) fixed;color:var(--ink);font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.65}
+  a{color:var(--green2);text-decoration:none}
+  .wrap{max-width:1160px;margin:0 auto;padding:0 22px}
+  .nav{position:sticky;top:0;z-index:20;background:rgba(7,13,10,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .nav .wrap{height:56px;display:flex;align-items:center;gap:16px}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:12px;white-space:nowrap}
+  .logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--green),#1e6b4c);display:grid;place-items:center;color:#04231a;font-size:11px}
+  .nav a{color:#b9cfc2;font-size:11px;white-space:nowrap}
+  .nav a:hover{color:var(--green2)}
+  .nav .spacer{flex:1}
+  .badge{font-size:9px;border:1px solid var(--line);border-radius:999px;padding:3px 8px;color:var(--muted);white-space:nowrap}
+  .hero{padding:60px 0 34px}
+  .kicker{font-size:10px;letter-spacing:2px;color:var(--green2);text-transform:uppercase}
+  h1{font-size:clamp(30px,4.6vw,50px);line-height:1.12;margin:14px 0 14px;letter-spacing:-1px}
+  h1 em{font-style:normal;color:var(--green2)}
+  .lede{max-width:780px;color:#b9cfc2;font-size:14px;margin:0}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:20px}
+  .tag{display:inline-block;font-size:8.5px;padding:2px 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+  .tag.ok{color:var(--green2);border-color:rgba(61,220,151,.35);background:rgba(61,220,151,.07)}
+  .tag.warn{color:var(--amber);border-color:rgba(240,179,91,.35);background:rgba(240,179,91,.07)}
+  .tag.bad{color:var(--red);border-color:rgba(255,143,143,.3);background:rgba(255,143,143,.06)}
+  .tag.blue{color:#b9d4ff;border-color:rgba(127,182,255,.3);background:rgba(127,182,255,.06)}
+  .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;margin-top:30px}
+  .card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:var(--radius);padding:16px;min-width:0}
+  .card h3{margin:0 0 7px;font-size:10px;color:#b7cbbf;letter-spacing:.4px;display:flex;align-items:center;gap:7px}
+  .card h3 span{margin-left:auto;font-size:9px;color:var(--muted)}
+  .big{font-size:18px;font-weight:800;line-height:1.4;margin:3px 0 8px}
+  .muted{color:var(--muted);font-size:10px}
+  .section{padding:46px 0;border-top:1px solid rgba(140,190,160,.08)}
+  .section h2{font-size:24px;margin:0 0 6px;letter-spacing:-.5px}
+  .section .sub{color:var(--muted);font-size:11px;margin:0 0 20px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .kv{display:flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.04);background:rgba(255,255,255,.02);border-radius:10px;padding:8px 9px;margin-top:6px;font-size:10px}
+  .kv b{font-size:10.5px}
+  .kv .t{flex:1;min-width:0}
+  .kv .t span{display:block;font-size:8.5px;color:var(--muted)}
+  table{width:100%;border-collapse:collapse;font-size:10px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid rgba(140,190,160,.1);vertical-align:top}
+  th{font-size:8.5px;color:var(--muted);font-weight:600;letter-spacing:.4px}
+  .flow{display:grid;grid-template-columns:1fr 34px 1fr 34px 1fr;align-items:center;gap:0;margin-top:12px}
+  .node{border:1px solid var(--line);border-radius:13px;padding:12px;background:rgba(255,255,255,.02);min-height:72px}
+  .node b{display:block;font-size:11px;margin-bottom:2px}
+  .node span{font-size:8.5px;color:var(--muted)}
+  .arrow{text-align:center;color:var(--green);font-size:16px}
+  .arch{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:10px;align-items:stretch;margin-top:8px}
+  .arch .col{display:flex;flex-direction:column;gap:8px}
+  .arch .box{border:1px solid var(--line);border-radius:12px;padding:11px;background:rgba(255,255,255,.02)}
+  .arch .box b{display:block;font-size:10.5px}
+  .arch .box span{display:block;font-size:8.5px;color:var(--muted);margin-top:2px}
+  .arch .hub{border-color:rgba(61,220,151,.3);background:radial-gradient(260px 120px at 50% 0,rgba(61,220,151,.12),transparent 70%),#101b15}
+  .arrowdown{text-align:center;color:var(--green);font-size:14px;margin:2px 0}
+  .tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+  .tabs button{all:unset;cursor:pointer;font-size:9px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+  .tabs button.on{color:var(--green2);border-color:rgba(61,220,151,.4);background:rgba(61,220,151,.07)}
+  .panel-view{display:none}
+  .panel-view.on{display:block}
+  .step{display:flex;gap:9px;align-items:flex-start;border:1px solid var(--line);border-radius:11px;padding:9px 10px;margin-top:6px;background:rgba(255,255,255,.015)}
+  .step .n{width:19px;height:19px;border-radius:50%;background:rgba(61,220,151,.12);color:var(--green2);font-size:8px;display:grid;place-items:center;flex:none}
+  .step b{display:block;font-size:10.5px}
+  .step span{display:block;font-size:8.5px;color:var(--muted)}
+  .module h4{font-size:11px;margin:0 0 5px;display:flex;align-items:center;gap:6px}
+  .module p{margin:0;font-size:9.5px;color:#b9cfc2;line-height:1.6}
+  .module ul{margin:5px 0 0;padding-left:14px;color:var(--muted);font-size:8.5px;line-height:1.8}
+  .compare{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+  .compare .card{position:relative}
+  .compare .card.rec{border-color:rgba(61,220,151,.4);background:radial-gradient(300px 140px at 50% 0,rgba(61,220,151,.1),transparent 70%),#101b15}
+  .compare .card.rec:before{content:"推荐";position:absolute;top:-8px;right:12px;background:var(--green);color:#04231a;font-size:8px;font-weight:800;padding:2px 7px;border-radius:999px}
+  .compare b{font-size:12px}
+  .compare p{font-size:9.5px;color:#b9cfc2;margin:5px 0 0}
+  .compare ul{margin:6px 0 0;padding-left:14px;font-size:8.5px;color:var(--muted);line-height:1.8}
+  .road{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:8px}
+  .phase{border:1px solid var(--line);border-radius:13px;padding:11px;background:rgba(255,255,255,.02)}
+  .phase b{display:flex;justify-content:space-between;font-size:10px}
+  .phase span{font-size:8px;color:var(--muted)}
+  .phase ul{margin:7px 0 0;padding-left:14px;font-size:8.5px;color:#b9cfc2;line-height:1.8}
+  .decision{border:1px solid rgba(240,179,91,.25);background:rgba(240,179,91,.05);border-radius:12px;padding:10px 11px;margin-top:6px}
+  .decision b{font-size:10.5px;display:block}
+  .decision span{font-size:8.5px;color:var(--muted);display:block;margin-top:2px}
+  .footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:9px;margin-top:30px}
+  .quote{border-left:3px solid var(--green);padding:9px 12px;background:rgba(61,220,151,.06);border-radius:0 10px 10px 0;font-size:11px;color:#cfe3d6}
+  @media(max-width:900px){.hero-grid,.grid2,.grid3,.grid4,.compare,.road{grid-template-columns:1fr}.arch{grid-template-columns:1fr}.flow{grid-template-columns:1fr}.flow .arrow{transform:rotate(90deg)}.nav .wrap{overflow:auto}}
+  @media print{@page{size:A4;margin:8mm}body{background:#070d0a!important;color:#e8f2ea!important;font-size:11px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.nav{display:none}.card,.node,.box,.phase{background:#101b15!important;color:#e8f2ea!important}.muted,.sub,.tag{color:#8aa79a!important}.section{padding:22px 0;break-inside:auto}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+
+<div class="nav"><div class="wrap">
+  <div class="brand"><div class="logo">A</div>AIPA 工作台 · v3</div>
+  <a href="#position">定位</a><a href="#arch">架构</a><a href="#duty">职责</a><a href="#flow">流程</a><a href="#modules">模块</a><a href="#build">买/自研</a><a href="#road">路线</a><a href="#decide">待拍板</a>
+  <div class="spacer"></div><span class="badge">2026-12-02</span>
+</div></div>
+
+<header class="hero"><div class="wrap">
+  <div class="kicker">WORKBENCH DESIGN · V3</div>
+  <h1>不是只做闸门，<br><em>是一个能干活、能追责、能上手机的工作台。</em></h1>
+  <p class="lede">Workspace 是身体，责任层是脊梁，设备网格是手脚。Hub 管 AIPA 的记忆，Workbench 管项目与执行，Odysseus 只是 workspace 层的一个可选底座。</p>
+  <div class="chips"><span class="tag ok">Workspace</span><span class="tag ok">责任层</span><span class="tag ok">设备网格</span><span class="tag blue">手机一等入口</span><span class="tag warn">Odysseus 评估中</span></div>
+
+  <div class="hero-grid">
+    <div class="card">
+      <h3>一句话定位</h3>
+      <div class="big">一个 Odysseus 式的个人 AI 工作空间，加上移动控制、多设备呈现和任务责任层。</div>
+      <p class="muted" style="margin:0">不是"又一个聊天窗"，也不是"只做审批的后台"。</p>
+      <div class="grid4" style="margin-top:12px">
+        <div class="card" style="padding:10px"><b style="font-size:16px">3</b><div class="muted">层：Workspace / 责任 / 网格</div></div>
+        <div class="card" style="padding:10px"><b style="font-size:16px">1</b><div class="muted">手机入口</div></div>
+        <div class="card" style="padding:10px"><b style="font-size:16px">N</b><div class="muted">每台电脑一个节点</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>三个不变</h3>
+      <div class="kv"><span class="tag ok">1</span><div class="t"><b>不可逆永远先问</b><span>闸门与决策卡不因 workspace 变大而消失</span></div></div>
+      <div class="kv"><span class="tag ok">2</span><div class="t"><b>台账只增</b><span>谁批的、在哪台机器、产物是什么</span></div></div>
+      <div class="kv"><span class="tag ok">3</span><div class="t"><b>记忆只有 AIPA 一份</b><span>Workbench 通过桥读写，不复制</span></div></div>
+    </div>
+  </div>
+</div></header>
+
+<section class="section" id="position"><div class="wrap">
+  <h2>调整了什么</h2><p class="sub">前两版把 Workbench 收窄成控制台；这一版把 workspace 装回来。</p>
+  <div class="grid2">
+    <div class="card"><h3>之前</h3><ul class="muted" style="margin:0;padding-left:16px;font-size:10.5px;line-height:2"><li>Workbench = 任务/闸门/台账</li><li>手机 = 拍板页</li><li>单机执行</li><li>Hub 与 Workbench 抢入口</li></ul></div>
+    <div class="card" style="border-color:rgba(61,220,151,.3)"><h3>现在</h3><ul class="muted" style="margin:0;padding-left:16px;font-size:10.5px;line-height:2"><li>Workbench = workspace + 责任层 + 设备网格</li><li>手机 = 选设备/聊天/派活/审批/看产物</li><li>每台电脑一个节点，云端 Mesh Hub 注册/中继</li><li>Hub 管记忆与快问，Workbench 管项目与执行</li></ul></div>
+  </div>
+</div></section>
+
+<section class="section" id="arch"><div class="wrap">
+  <h2>架构：设备 → Mesh Hub → 每台电脑</h2><p class="sub">手机不直连家里电脑；所有节点出站连云，云端只做注册、中继、通知和 AIPA 桥。</p>
+  <div class="arch">
+    <div class="col">
+      <div class="box"><b>手机 PWA</b><span>选设备 · 聊天 · 派活 · 审批 · 产物预览</span></div>
+      <div class="box"><b>桌面壳</b><span>托盘 · 本地 workspace · 深工作</span></div>
+      <div class="box"><b>环境屏 / 手表</b><span>只看摘要 · 一键拍板</span></div>
+    </div>
+    <div class="col">
+      <div class="box hub"><b>Mesh Hub（云）</b><span>设备注册 / 在线状态 / 任务元数据 / 中继 / 通知 / AIPA 桥</span></div>
+      <div class="arrowdown">▼ 出站 WSS</div>
+      <div class="box"><b>节点适配器</b><span>presence / dispatch / stream / approval</span></div>
+    </div>
+    <div class="col">
+      <div class="box"><b>Workspace Node（每台电脑）</b><span>Odysseus 或自研：chat / agent / tools / files / docs / 本地模型</span></div>
+      <div class="box"><b>本地执行器</b><span>DSH / shell / MCP / 沙盘</span></div>
+      <div class="box"><b>本地产物与明文</b><span>文件、diff、sha、回滚</span></div>
+    </div>
+  </div>
+  <div class="quote" style="margin-top:12px">云端默认只存"任务名片"和摘要；原文件留在节点，手机按需流式拉取。</div>
+</div></section>
+
+<section class="section" id="duty"><div class="wrap">
+  <h2>职责边界</h2><p class="sub">先把"谁不做什么"说清楚，避免又长成第二个 Odysseus。</p>
+  <table><thead><tr><th>层</th><th>负责</th><th>不负责</th></tr></thead><tbody>
+    <tr><td><b>AIPA Hub</b></td><td>记忆、检索、身份、快速问答、`/task` 入口</td><td>执行、产物、设备</td></tr>
+    <tr><td><b>Mesh Hub</b></td><td>设备注册、任务元数据、中继、通知、AIPA 桥</td><td>聊天正文、文件、产物</td></tr>
+    <tr><td><b>Workspace Node</b></td><td>会话、agent、工具、文件、文档、本地模型</td><td>跨设备调度、长期记忆</td></tr>
+    <tr><td><b>责任层</b></td><td>验收、闸门、决策卡、台账、回滚</td><td>通用问答、文档编辑</td></tr>
+  </tbody></table>
+</div></section>
+
+<section class="section" id="flow"><div class="wrap">
+  <h2>三个核心流程</h2><p class="sub">日常在手机，深工作回桌面，环境屏只做"提醒 + 拍板"。</p>
+  <div class="tabs" id="flowTabs"><button class="on" data-flow="mobile">手机派活</button><button data-flow="desktop">桌面深工作</button><button data-flow="ambient">环境屏 / 手表</button></div>
+
+  <div class="panel-view on" data-flow-panel="mobile">
+    <div class="step"><div class="n">1</div><div><b>选设备</b><span>手机看到：家里电脑 JUN 在线 · code/doc；公司电脑离线</span></div></div>
+    <div class="step"><div class="n">2</div><div><b>发一句话 / 文件</b><span>Mesh Hub 转发给节点；不在同一 Wi-Fi 也能用</span></div></div>
+    <div class="step"><div class="n">3</div><div><b>看流式进度</b><span>agent 在节点上执行，手机只看摘要与下一步</span></div></div>
+    <div class="step"><div class="n">4</div><div><b>需要拍板时推送</b><span>反方 + 代价 + 产物；手机 Passkey 确认</span></div></div>
+    <div class="step"><div class="n">5</div><div><b>完成 / 预览 / 收尾</b><span>产物 manifest，原文件按需拉取</span></div></div>
+  </div>
+
+  <div class="panel-view" data-flow-panel="desktop">
+    <div class="step"><div class="n">1</div><div><b>桌面壳直连本机节点</b><span>完整会话、文件、diff、产物检查器、台账</span></div></div>
+    <div class="step"><div class="n">2</div><div><b>深工作</b><span>多栏布局、终端、长任务、批量操作</span></div></div>
+    <div class="step"><div class="n">3</div><div><b>与手机同一套任务</b><span>手机上派的活，桌面能看到；桌面改的，手机能批</span></div></div>
+  </div>
+
+  <div class="panel-view" data-flow-panel="ambient">
+    <div class="step"><div class="n">1</div><div><b>常驻看板</b><span>待拍板 1 · 执行中 1 · 今日完成 1 · 风险 0</span></div></div>
+    <div class="step"><div class="n">2</div><div><b>一键批准 / 拒绝</b><span>默认脱敏，点开才显示敏感标题</span></div></div>
+    <div class="step"><div class="n">3</div><div><b>手表只做最小决策</b><span>通知 + 两个按钮 + 语音；不可逆仍回手机/桌面</span></div></div>
+  </div>
+</div></section>
+
+<section class="section" id="modules"><div class="wrap">
+  <h2>模块清单</h2><p class="sub">按三层排；Workspace 优先复用，责任层与网格自研。</p>
+  <div class="grid3">
+    <div class="card module"><h4>Workspace 层 <span class="tag blue">优先复用</span></h4><p>像 Odysseus 一样能聊天、用工具、读写文件、出文档。</p><ul><li>Chat + Agent Runtime</li><li>工具 / MCP / Shell / 文件</li><li>文档编辑器</li><li>本地模型 / 模型路由</li><li>Memory / RAG</li><li>定时任务与触发</li></ul></div>
+    <div class="card module"><h4>责任层 <span class="tag ok">自研核心</span></h4><p>普通 workspace 与我们的差异所在。</p><ul><li>任务与验收标准</li><li>L0–L3 闸门 / 不可逆五类</li><li>决策卡（反方/代价/排除项）</li><li>只增台账</li><li>产物 manifest / 验收 / 应用 / 回滚</li></ul></div>
+    <div class="card module"><h4>网格层 <span class="tag ok">自研核心</span></h4><p>让工作台从单机变成多设备。</p><ul><li>设备注册 / 在线 / 能力 / 负载</li><li>手机选设备与任务路由</li><li>云中继（出站 WSS）</li><li>通知 / Passkey</li><li>AIPA 记忆桥</li><li>环境屏 / 手表轻客户端</li></ul></div>
+  </div>
+</div></section>
+
+<section class="section" id="build"><div class="wrap">
+  <h2>Workspace 层：自研还是 Odysseus</h2><p class="sub">这不改变产品定义，只改变"身体"从哪来。</p>
+  <div class="compare">
+    <div class="card"><b>自研 workspace</b><p>3–6 个月，功能很难追平。</p><ul><li>完全掌控</li><li>速度最慢</li><li>适合长期产品化</li></ul></div>
+    <div class="card"><b>Fork Odysseus</b><p>AGPL、Python/JS、上游合并痛。</p><ul><li>体验完整</li><li>改造成本高</li><li>许可证约束</li></ul></div>
+    <div class="card rec"><b>Odysseus 作节点 + 我们做 Mesh/责任层</b><p>最快跑通"workspace + 手机 + 多设备"。</p><ul><li>不重造聊天/工具/文档</li><li>保留责任层差异</li><li>先验证 API 能力</li></ul></div>
+  </div>
+  <div class="quote" style="margin-top:12px">Odysseus 已有 FastAPI API Token、companion pairing、ScheduledTask/TaskRun、Tool Approval、Evidence/Completion Contract；缺多设备、云中继、移动 App、AIPA 桥。</div>
+</div></section>
+
+<section class="section" id="road"><div class="wrap">
+  <h2>路线</h2><p class="sub">先把"手机能控制一台电脑"跑通，再谈责任层和多形态。</p>
+  <div class="road">
+    <div class="phase"><b>P0 <span>1 周</span></b><ul><li>设备注册 + 在线</li><li>手机 PWA 选设备</li><li>发一句话、看流式</li><li>节点适配器</li><li>不做闸门</li></ul></div>
+    <div class="phase"><b>P1 <span>2 周</span></b><ul><li>手机建任务/审批</li><li>任务/验收/闸门/台账</li><li>企微通知 + Passkey</li><li>AIPA 记忆桥 v0</li></ul></div>
+    <div class="phase"><b>P2 <span>1 个月</span></b><ul><li>桌面壳（托盘）</li><li>环境屏 / 手表</li><li>成本 / 风险 / 理解债</li><li>免费/付费路由</li></ul></div>
+    <div class="phase"><b>P3 <span>更后</span></b><ul><li>scout / proposal</li><li>克隆体 VM 实验</li><li>独立裁判</li><li>人批准晋升</li></ul></div>
+  </div>
+</div></section>
+
+<section class="section" id="decide"><div class="wrap">
+  <h2>需要你拍四件</h2><p class="sub">这四个决定会改变实现顺序，不改变方向。</p>
+  <div class="grid2">
+    <div class="decision"><b>1. Workspace 底座</b><span>先用 Odysseus 验证，还是自研最小 chat+agent？</span></div>
+    <div class="decision"><b>2. 手机端</b><span>PWA 优先，还是直接原生 App？</span></div>
+    <div class="decision"><b>3. 云端数据边界</b><span>只存任务名片/摘要，还是允许存会话正文？</span></div>
+    <div class="decision"><b>4. AGPL</b><span>仅自用，还是以后要产品化/闭源分发？</span></div>
+  </div>
+</div></section>
+
+<footer class="footer"><div class="wrap">
+  <div>AIPA 工作台 · 设计方案 v3 · 2026-12-02 · 与 <span class="mono">docs/workbench-design-v3.md</span> 同步</div>
+  <div style="margin-top:4px">Workspace 是身体，责任层是脊梁，设备网格是手脚；记忆只留在 AIPA。</div>
+</div></footer>
+
+<script>
+  const flowTabs = document.getElementById('flowTabs');
+  flowTabs.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    flowTabs.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('[data-flow-panel]').forEach(p => p.classList.toggle('on', p.dataset.flowPanel === b.dataset.flow));
+  });
+</script>
+</body>
+</html>

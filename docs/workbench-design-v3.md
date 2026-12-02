@@ -1,5 +1,7 @@
 # 工作台设计调整 v3（2026-12-02）
 
+> 可视化版本：[workbench-v3-plan.html](renders/workbench-v3-plan.html)
+
 ## 0. 变更摘要
 
 前两版把 Workbench 收窄成"任务/闸门/台账"的控制台。根据最近讨论，目标改为：
